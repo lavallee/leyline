@@ -116,3 +116,30 @@ test('the command runner runs a job in its folder, reports how it ended, keeps a
   await assert.rejects(runCommand('status', { v: 1, id: '../../etc' }, env), err => /no such job/.test(err.stderr));
   await assert.rejects(runCommand('submit', job, { ...env, DISPATCH_RUNNER_COMMAND: '' }), err => /DISPATCH_RUNNER_COMMAND/.test(err.stderr));
 });
+
+test('an inbox files an item for whoever reads it; a receipt and the owner’s check are recorded on it', async t => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'dispatch-inbox-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const work = createDispatch({ dir, destinations: { inbox: { label: 'Inbox', inbox: true, approval: 'none' }, review: { label: 'Review first', inbox: true } } });
+  assert.deepEqual(work.choices(), [{ name: 'inbox', label: 'Inbox', approval: 'none', inbox: true }, { name: 'review', label: 'Review first', approval: 'owner', inbox: true }]);
+  const evidence = { route: '/admin/users', viewport: { width: 1280, height: 800, ratio: 2 }, subject: { selector: 'main h1', role: 'heading', name: 'Users', html: '<h1>Users</h1>' }, screenshot: '/state/shot.png', script: 'dropped' };
+  const filed = await work.create('admin', { destination: 'inbox', brief: 'Make the heading say what the page is for.', from: { document: 'Admin', url: 'http://127.0.0.1/admin/users', quote: 'Users', evidence } });
+  assert.equal(filed.status, 'filed', 'filing to an inbox needs no runner');
+  assert.deepEqual(filed.from.evidence, { route: '/admin/users', viewport: { width: 1280, height: 800, ratio: 2 }, subject: { selector: 'main h1', role: 'heading', name: 'Users', html: '<h1>Users</h1>' }, screenshot: '/state/shot.png' });
+  const held = await work.create('admin', { destination: 'review', brief: 'Later.' });
+  assert.equal(held.status, 'held');
+  assert.equal((await work.send('admin', held.id)).status, 'filed', 'sending to an inbox is filing');
+  assert.deepEqual(work.all().map(d => [d.document, d.items.map(i => i.status)]), [['admin', ['filed', 'filed']]]);
+  // The reader records what came of it; only an open item takes a receipt.
+  const done = await work.report('admin', filed.id, { status: 'done', summary: 'The heading is now “People with access”.', result: { files: [{ path: 'admin/users.tsx', change: 'heading' }] }, by: 'repo agent' });
+  assert.deepEqual([done.status, done.summary, done.receipt.by, done.result.files[0].path], ['done', 'The heading is now “People with access”.', 'repo agent', 'admin/users.tsx']);
+  await assert.rejects(work.report('admin', filed.id, { status: 'running' }), /no longer open/);
+  await assert.rejects(work.report('admin', held.id, { status: 'thinking' }), /status this does not know/);
+  // The owner checks it: not yet reopens it, with the note.
+  const again = await work.verify('admin', filed.id, { ok: false, note: 'Still says Users on a phone.' });
+  assert.deepEqual([again.status, again.verified.ok, again.verified.note], ['needs-review', false, 'Still says Users on a phone.']);
+  await work.report('admin', filed.id, { status: 'done', summary: 'Fixed the phone layout too.' });
+  assert.equal((await work.verify('admin', filed.id, { ok: true })).verified.ok, true);
+  await assert.rejects(work.verify('admin', held.id, { ok: true }), /Only a finished item/);
+  assert.equal((await work.cancel('admin', held.id)).status, 'cancelled', 'a filed inbox item can be withdrawn');
+});
