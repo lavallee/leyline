@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0 (unreleased)
+
+Inboxes, receipts and checks, so feedback can be filed for whoever picks it up and closed
+by the owner (`docs/dispatch.md`, "Inboxes, receipts and checks").
+
+- `./server/dispatch`: `inbox: true` destinations (no runner; items are `filed`),
+  `report()` for receipts from outside, `verify()` for the owner's check, `all()`, and
+  bounded `from.evidence` on an item.
+- `./work-panel`: filed items, what was captured (`evidenceLine`), receipts, **Check**
+  (`onCheck`), **Looks right** and **Not yet** (`verifyWork`); the form carries evidence.
+
 ## 0.9.3 (2026-11-24)
 
 - **RoutineMenu `closeOnRun`.** The menu closes as a run starts, for a host whose own panel

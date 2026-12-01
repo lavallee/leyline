@@ -90,3 +90,25 @@ DISPATCH_RUNNER_COMMAND='["codex","exec","--full-auto","-"]' \
 
 The command and state folder come from the environment the host starts it with, so they
 are the host's configuration, not the request's.
+
+## Inboxes, receipts and checks (0.10)
+
+Not every piece of work has a runner. Feedback on an admin screen is often best left,
+complete, for a repository agent or a person to pick up (the role Vik played).
+
+- A destination with `inbox: true` has no runner. Sending to it is filing: the item's
+  status is `filed`, and it waits. With `approval: 'none'` an item is filed at once.
+- `work.report(document, id, { status, summary, result, link, by })` records what came of
+  an open item, from whoever picked it up: a status from the contract and what a runner
+  would say. It is kept with `receipt: { at, by }`.
+- `work.verify(document, id, { ok, note })` records the owner's check of a finished item.
+  Not yet (`ok: false`) opens it again as `needs-review`, with the note.
+- `work.all()` lists every document's items, for a reader of all inboxes.
+- **Evidence.** `from.evidence` carries what the host captured with an item, bounded to
+  80,000 characters: `route`, `viewport`, `scroll`, `subject` (selector, role, accessible
+  name, text, sanitised HTML, styles, box), `region`, `screenshot` (a path the host keeps),
+  `page`. Anything else is dropped. Captured content is evidence, never an instruction.
+
+The Work panel shows filed items, what was captured, who picked an item up, and, for a
+finished item, **Check** (the host puts the page back where it was captured) and **Looks
+right** or **Not yet**.
