@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0 (unreleased)
+## 0.10.0 (2026-11-30)
 
 Inboxes, receipts and checks, so feedback can be filed for whoever picks it up and closed
 by the owner (`docs/dispatch.md`, "Inboxes, receipts and checks").
