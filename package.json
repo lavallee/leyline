@@ -48,7 +48,8 @@
     "./server/threads": "./server/threads.mjs",
     "./server/profiles": "./server/profiles.mjs",
     "./server/worklog": "./server/worklog.mjs",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./server/editions": "./server/editions.mjs"
   },
   "files": [
     "src",
