@@ -17,7 +17,7 @@ const OPEN = ['queued', 'running', 'needs-review'];
 // An inbox destination has no runner: a filed item waits, complete, for a person or an agent
 // to pick it up (docs/dispatch.md, "Inboxes") and to record what came of it with report().
 const INBOX_OPEN = ['filed', ...OPEN];
-const EVIDENCE_KEYS = ['route', 'viewport', 'scroll', 'subject', 'region', 'screenshot', 'page'];
+const EVIDENCE_KEYS = ['route', 'viewport', 'scroll', 'subject', 'region', 'screenshot', 'attachments', 'page'];
 const EVIDENCE_LIMIT = 80_000;
 const LIMITS = { title: 200, brief: 20_000, summary: 2000, message: 20_000, link: 2000, links: 20, files: 200, error: 1000 };
 

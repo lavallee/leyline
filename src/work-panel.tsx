@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { ExternalLinkIcon, LoaderCircleIcon, RefreshCwIcon, SendIcon } from 'lucide-react'
+import { useCallback, useEffect, useState, type ClipboardEvent, type DragEvent, type FormEvent } from 'react'
+import { ExternalLinkIcon, LoaderCircleIcon, RefreshCwIcon, SendIcon, XIcon } from 'lucide-react'
 import { Button } from './ui/button'
 import { Textarea } from './ui/textarea'
 import { PanelError, SidePanel } from './side-panel'
@@ -28,6 +28,7 @@ export type WorkItem = {
 	updatedAt: string
 }
 export type WorkDestination = { name: string; label: string; approval: 'owner' | 'none'; inbox?: boolean }
+export type WorkAttachment = { name?: string; data?: string; file?: string }
 /** What a host captured with an item (docs/dispatch.md, "Evidence"): where, what, how it looked. */
 export type WorkEvidence = {
 	route?: string
@@ -36,6 +37,7 @@ export type WorkEvidence = {
 	subject?: { selector?: string; role?: string; name?: string; text?: string; tag?: string }
 	region?: { x: number; y: number; width: number; height: number }
 	screenshot?: string
+	attachments?: WorkAttachment[]
 }
 /** The form, opened about a passage or about something captured on the page. */
 export type WorkCompose = { quote?: string; file?: string; hint?: string; evidence?: WorkEvidence; label?: string }
@@ -43,9 +45,21 @@ export type WorkCompose = { quote?: string; file?: string; hint?: string; eviden
 /** One line saying what was captured, for the form and the list. */
 export const evidenceLine = (e?: WorkEvidence) => {
 	if (!e) return ''
-	const what = e.subject ? `${e.subject.role || e.subject.tag || 'element'}${e.subject.name ? ` “${e.subject.name.slice(0, 60)}”` : ''}` : e.region ? `a region ${Math.round(e.region.width)}×${Math.round(e.region.height)}` : 'the viewport'
-	return [what, e.route, e.viewport && `${e.viewport.width}×${e.viewport.height}`, e.screenshot && 'with a screenshot'].filter(Boolean).join(' · ')
+	const what = e.subject ? `${e.subject.role || e.subject.tag || 'element'}${e.subject.name ? ` “${e.subject.name.slice(0, 60)}”` : ''}` : e.region ? `a region ${Math.round(e.region.width)}×${Math.round(e.region.height)}` : e.attachments?.length && !e.screenshot ? '' : 'the viewport'
+	const attached = e.attachments?.length ? (e.attachments.length === 1 ? '1 attached image' : `${e.attachments.length} attached images`) : ''
+	return [what, e.route, e.viewport && `${e.viewport.width}×${e.viewport.height}`, e.screenshot && 'with a screenshot', attached].filter(Boolean).join(' · ')
 }
+
+const IMAGE_TYPE = /^image\/(png|jpeg|gif|webp)$/
+const MAX_IMAGE = 8_000_000
+const MAX_ATTACHMENTS = 4
+const readDataUrl = (file: File) =>
+	new Promise<string>((resolve, reject) => {
+		const reader = new FileReader()
+		reader.onerror = () => reject(new Error('That image could not be read.'))
+		reader.onload = () => resolve(String(reader.result || ''))
+		reader.readAsDataURL(file)
+	})
 
 const LABELS: Record<WorkItem['status'], string> = { held: 'Waiting for you', sending: 'Sending', filed: 'Filed', queued: 'Queued', running: 'Running', 'needs-review': 'Needs review', done: 'Done', failed: 'Failed', cancelled: 'Cancelled' }
 const TONE: Record<WorkItem['status'], string> = {
@@ -90,7 +104,11 @@ export function WorkPanel({ loadWork, createWork, sendWork, cancelWork, refreshW
 	const [busy, setBusy] = useState('')
 	const [brief, setBrief] = useState('')
 	const [destination, setDestination] = useState(destinations[0]?.name ?? '')
+	const [attachments, setAttachments] = useState<WorkAttachment[]>([])
+	const [adHoc, setAdHoc] = useState(false)
+	const [dragging, setDragging] = useState(false)
 	const fail = (e: any) => setError(String(e?.message ?? e))
+	const activeCompose = compose ?? (adHoc ? {} : null)
 
 	const load = useCallback(() => loadWork().then((r) => setItems(r.items), fail), [loadWork])
 	const refresh = useCallback(() => refreshWork().then(load, fail), [refreshWork, load])
@@ -105,8 +123,68 @@ export function WorkPanel({ loadWork, createWork, sendWork, cancelWork, refreshW
 		return () => clearInterval(t)
 	}, [anyOpen, refresh, load, pollMs])
 	useEffect(() => {
-		if (compose) setBrief(compose.hint ?? '')
+		if (compose) {
+			setBrief(compose.hint ?? '')
+			setAttachments(compose.evidence?.attachments ? [...compose.evidence.attachments] : [])
+			setAdHoc(false)
+		} else {
+			setAttachments([])
+		}
 	}, [compose])
+
+	const addFiles = async (list: FileList | File[]) => {
+		const files = [...list]
+		const images = files.filter((f) => IMAGE_TYPE.test(f.type))
+		if (!images.length) {
+			if (files.length) setError('Only PNG, JPEG, GIF and WebP images can be attached.')
+			return
+		}
+		setError('')
+		const next: WorkAttachment[] = []
+		for (const file of images) {
+			if (attachments.length + next.length >= MAX_ATTACHMENTS) {
+				setError(`At most ${MAX_ATTACHMENTS} images can be attached to one request.`)
+				break
+			}
+			if (file.size > MAX_IMAGE) {
+				setError('Each image must be 8 MB or smaller.')
+				continue
+			}
+			try {
+				next.push({ name: file.name || 'image', data: await readDataUrl(file) })
+			} catch (e) {
+				fail(e)
+			}
+		}
+		if (next.length) {
+			if (!compose) setAdHoc(true)
+			setAttachments((prev) => [...prev, ...next].slice(0, MAX_ATTACHMENTS))
+		}
+	}
+	const onDragOver = (e: DragEvent) => {
+		if ([...(e.dataTransfer?.types || [])].includes('Files')) {
+			e.preventDefault()
+			e.stopPropagation()
+			setDragging(true)
+		}
+	}
+	const onDragLeave = (e: DragEvent) => {
+		if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragging(false)
+	}
+	const onDrop = (e: DragEvent) => {
+		setDragging(false)
+		if (!e.dataTransfer?.files?.length) return
+		e.preventDefault()
+		e.stopPropagation()
+		addFiles(e.dataTransfer.files)
+	}
+	const onPaste = (e: ClipboardEvent) => {
+		const files = [...(e.clipboardData?.files || [])].filter((f) => IMAGE_TYPE.test(f.type))
+		if (!files.length) return
+		e.preventDefault()
+		e.stopPropagation()
+		addFiles(files)
+	}
 
 	const act = async (label: string, fn: () => Promise<unknown>) => {
 		setBusy(label)
@@ -122,8 +200,13 @@ export function WorkPanel({ loadWork, createWork, sendWork, cancelWork, refreshW
 	async function submit(e: FormEvent) {
 		e.preventDefault()
 		if (!brief.trim() || !destination) return
-		await act('create', () => createWork({ destination, brief: brief.trim(), quote: compose?.quote, file: compose?.file, evidence: compose?.evidence }))
+		const evidence = activeCompose?.evidence || attachments.length
+			? { ...(activeCompose?.evidence || {}), ...(attachments.length ? { attachments } : { attachments: undefined }) }
+			: undefined
+		await act('create', () => createWork({ destination, brief: brief.trim(), quote: activeCompose?.quote, file: activeCompose?.file, evidence }))
 		setBrief('')
+		setAttachments([])
+		setAdHoc(false)
 		onComposed?.()
 	}
 	const chosen = destinations.find((d) => d.name === destination)
@@ -142,11 +225,28 @@ export function WorkPanel({ loadWork, createWork, sendWork, cancelWork, refreshW
 				</Button>
 			}
 		>
-			{compose && (
-				<form onSubmit={submit} className="space-y-2 border-b p-3" aria-label="Send as work">
-					{compose.evidence && <p className="text-xs text-muted-foreground" data-evidence>Captured: {compose.label || evidenceLine(compose.evidence)}</p>}
-					{compose.quote && <blockquote className="max-h-24 overflow-auto border-l-2 pl-2 text-xs whitespace-pre-wrap text-muted-foreground">{compose.quote}</blockquote>}
-					<Textarea value={brief} onChange={(e) => setBrief(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder="What should happen, and where" aria-label="What should happen" className="min-h-20 text-sm" autoFocus />
+			<div className={cn('flex min-h-0 flex-1 flex-col', dragging && 'ring-2 ring-inset ring-primary/60 bg-primary/5')} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop} data-work-drop={dragging ? 'over' : undefined}>
+			{activeCompose && (
+				<form onSubmit={submit} onPaste={onPaste} className="space-y-2 border-b p-3" aria-label="Send as work">
+					{(activeCompose.evidence || attachments.length > 0) && (
+						<p className="text-xs text-muted-foreground" data-evidence>
+							Captured: {activeCompose.label || evidenceLine({ ...(activeCompose.evidence || {}), ...(attachments.length ? { attachments } : {}) })}
+						</p>
+					)}
+					{activeCompose.quote && <blockquote className="max-h-24 overflow-auto border-l-2 pl-2 text-xs whitespace-pre-wrap text-muted-foreground">{activeCompose.quote}</blockquote>}
+					{attachments.length > 0 && (
+						<div className="flex flex-wrap gap-1.5" data-work-attachments>
+							{attachments.map((att, i) => (
+								<div key={i} className="relative h-14 w-14 overflow-hidden rounded border bg-muted">
+									{att.data && <img src={att.data} alt={att.name || 'Attached image'} className="h-full w-full object-cover" />}
+									<button type="button" aria-label={`Remove ${att.name || 'image'}`} onClick={() => setAttachments((prev) => prev.filter((_, idx) => idx !== i))} className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-background/90 text-foreground shadow">
+										<XIcon className="h-3 w-3" />
+									</button>
+								</div>
+							))}
+						</div>
+					)}
+					<Textarea value={brief} onChange={(e) => setBrief(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder="What should happen, and where (drop or paste images to attach)" aria-label="What should happen" className="min-h-20 text-sm" autoFocus />
 					{destinations.length > 1 && (
 						<select value={destination} onChange={(e) => setDestination(e.target.value)} aria-label="Send to" className="h-8 w-full rounded-md border bg-background px-2 text-sm">
 							{destinations.map((d) => (
@@ -158,7 +258,7 @@ export function WorkPanel({ loadWork, createWork, sendWork, cancelWork, refreshW
 					)}
 					<div className="flex items-center gap-2">
 						<p className="flex-1 text-xs text-muted-foreground">{chosen ? (chosen.inbox ? (chosen.approval === 'none' ? `Filed in ${chosen.label} for whoever picks it up.` : `Waits here until you file it in ${chosen.label}.`) : chosen.approval === 'none' ? `Goes to ${chosen.label} at once.` : `Waits here until you send it to ${chosen.label}.`) : 'No destination is set up.'}</p>
-						<Button type="button" variant="ghost" size="sm" onClick={() => onComposed?.()}>
+						<Button type="button" variant="ghost" size="sm" onClick={() => { setAttachments([]); setAdHoc(false); onComposed?.() }}>
 							Cancel
 						</Button>
 						<Button type="submit" size="sm" disabled={!brief.trim() || !chosen || !!busy}>
@@ -170,7 +270,7 @@ export function WorkPanel({ loadWork, createWork, sendWork, cancelWork, refreshW
 			<PanelError onDismiss={() => setError('')}>{error}</PanelError>
 			<ol className="min-h-0 flex-1 divide-y overflow-y-auto">
 				{items === null && <li className="px-3 py-2 text-xs text-muted-foreground">Loading…</li>}
-				{items?.length === 0 && !compose && <li className="px-3 py-2 text-xs text-muted-foreground">Nothing sent from here yet. Select a passage, use a comment, or Capture something on the page, and send it as work.</li>}
+				{items?.length === 0 && !activeCompose && <li className="px-3 py-2 text-xs text-muted-foreground">Nothing sent from here yet. Select a passage, use a comment, Capture something on the page, or drop an image here to send it as work.</li>}
 				{items?.map((item) => (
 					<li key={item.id} className="space-y-1.5 px-3 py-2.5" data-work={item.status}>
 						<div className="flex items-start gap-2">
@@ -236,6 +336,7 @@ export function WorkPanel({ loadWork, createWork, sendWork, cancelWork, refreshW
 					</li>
 				))}
 			</ol>
+			</div>
 		</SidePanel>
 	)
 }
