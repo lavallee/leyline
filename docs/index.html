@@ -13,285 +13,31 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Leyline — Multi-provider agent conversation runtime">
   <meta name="twitter:description" content="Resumable SSE wire protocol, MCP tools, durable conversation store, and inspectable React 19 shell. Zero-dependency Node 22+ server modules.">
+  <link rel="canonical" href="https://lavallee.github.io/leyline/">
   <link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt" title="Leyline llms.txt">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%230c0d10' stroke='%2356b4e9' stroke-width='2'/%3E%3Cpath d='M9 21 L16 11 L23 21' fill='none' stroke='%2356b4e9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='11' r='2.2' fill='%234fbf8f'/%3E%3C/svg%3E">
+  <link rel="icon" href="lyra-forge-favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="admiralty-oss.css">
   <style>
-    :root {
-      --bg: #0b0d11;
-      --surface: #12151c;
-      --surface-2: #181c26;
-      --code-bg: #0e1016;
-      --border: #252a36;
-      --border-strong: #363d4f;
-      --text: #eceff4;
-      --text-2: #b9c1cf;
-      --muted: #828c9f;
-      --accent: #56b4e9;
-      --accent-soft: rgba(86, 180, 233, 0.14);
-      --green: #4fbf8f;
-      --green-soft: rgba(79, 191, 143, 0.14);
-      --amber: #e6a73c;
-      --amber-soft: rgba(230, 167, 60, 0.14);
-      --purple: #b48ead;
-      --purple-soft: rgba(180, 142, 173, 0.15);
-      --red: #e06c60;
-      --red-soft: rgba(224, 108, 96, 0.15);
-      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
-      --radius: 8px;
-      --radius-lg: 12px;
-      color-scheme: dark;
-    }
-
-    [data-theme="light"] {
-      --bg: #f8f6f1;
-      --surface: #ffffff;
-      --surface-2: #f1ede4;
-      --code-bg: #f4f1ea;
-      --border: #dfd9cc;
-      --border-strong: #c8c0af;
-      --text: #181c24;
-      --text-2: #3b4252;
-      --muted: #616b7d;
-      --accent: #0072b2;
-      --accent-soft: rgba(0, 114, 178, 0.1);
-      --green: #168055;
-      --green-soft: rgba(22, 128, 85, 0.11);
-      --amber: #9e6700;
-      --amber-soft: rgba(158, 103, 0, 0.11);
-      --purple: #7a4576;
-      --purple-soft: rgba(122, 69, 118, 0.11);
-      --red: #b53d32;
-      --red-soft: rgba(181, 61, 50, 0.11);
-      color-scheme: light;
-    }
-
-    @media (prefers-color-scheme: light) {
-      :root:not([data-theme="dark"]):not([data-theme="light"]) {
-        --bg: #f8f6f1;
-        --surface: #ffffff;
-        --surface-2: #f1ede4;
-        --code-bg: #f4f1ea;
-        --border: #dfd9cc;
-        --border-strong: #c8c0af;
-        --text: #181c24;
-        --text-2: #3b4252;
-        --muted: #616b7d;
-        --accent: #0072b2;
-        --accent-soft: rgba(0, 114, 178, 0.1);
-        --green: #168055;
-        --green-soft: rgba(22, 128, 85, 0.11);
-        --amber: #9e6700;
-        --amber-soft: rgba(158, 103, 0, 0.11);
-        --purple: #7a4576;
-        --purple-soft: rgba(122, 69, 118, 0.11);
-        --red: #b53d32;
-        --red-soft: rgba(181, 61, 50, 0.11);
-        color-scheme: light;
-      }
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 15px;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code, pre { font-family: var(--font-mono); }
-
-    .wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* Top Nav */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: color-mix(in srgb, var(--bg) 90%, transparent);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      height: 54px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-weight: 700;
-      font-size: 15px;
-      color: var(--text);
-      letter-spacing: -0.02em;
-    }
-    .brand:hover { text-decoration: none; color: var(--accent); }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      margin-left: auto;
-      font-size: 13px;
-    }
-    .nav-links a { color: var(--text-2); }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
-    .btn-ghost {
-      background: var(--surface);
-      color: var(--text-2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
-
-    /* Hero */
-    .hero {
-      padding: 36px 0 28px;
-    }
-    .kicker {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .hero h1 {
-      margin: 0 0 12px;
-      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
-      line-height: 1.14;
-      letter-spacing: -0.03em;
-      max-width: 28ch;
-    }
-    .hero .sub {
-      margin: 0 0 20px;
-      max-width: 68ch;
-      color: var(--text-2);
-      font-size: 16px;
-    }
-
-    /* Copyable Install Bar */
-    .install-shell {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 780px;
-      margin-bottom: 18px;
-    }
+    /* Page-specific styles for Viewport 1 EventStreamInspector Simulator (Night Watch inset)
+       and 2-column wiring examples — built exclusively on Admiralty tokens */
     .install-tabs {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-    }
-    .tab-pill {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 6px;
-      padding: 3px 10px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      cursor: pointer;
-    }
-    .tab-pill.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--accent);
+      margin-bottom: 10px;
     }
     .install-note {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--muted);
-      margin-left: 4px;
+      font: 400 12px/1.4 var(--data);
+      color: var(--mist);
+      margin: -18px 0 24px;
     }
-    .cmd-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--code-bg);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius);
-      padding: 10px 12px;
-    }
-    .cmd-text {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--text);
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
-    }
-    .cmd-text .prompt { color: var(--accent); user-select: none; margin-right: 8px; }
-    .copy-btn {
-      flex-shrink: 0;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      padding: 5px 11px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .copy-btn.copied { border-color: var(--green); color: var(--green); }
-
-    .hero-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      margin-bottom: 24px;
+    .adm-copy-btn.copied {
+      border-color: var(--stbd);
+      color: var(--stbd);
     }
 
-    /* Interactive Inspector Simulator (Viewport 1) */
-    .sim-card {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-    }
-    .sim-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 11px 14px;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-    }
+    /* Interactive EventStreamInspector inside .adm-panel */
     .sim-title-group {
       display: flex;
       align-items: center;
@@ -302,48 +48,22 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--green);
+      background: var(--stbd);
       display: inline-block;
     }
-    .status-dot.waiting { background: var(--amber); }
+    .status-dot.waiting { background: var(--port); }
     .sim-title {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
+      font: 600 12.5px/1.2 var(--data);
+      color: var(--white);
     }
     .cursor-pill {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      padding: 2px 8px;
-      border-radius: 5px;
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      color: var(--accent);
+      font: 500 11.5px/1.2 var(--data);
+      padding: 3px 8px;
+      border-radius: var(--radius);
+      background: var(--night);
+      border: 1px solid var(--rule-d);
+      color: var(--mist);
     }
-    .scenario-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .scenario-btn {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      padding: 5px 11px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .scenario-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .scenario-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
     .sim-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -351,8 +71,8 @@
       justify-content: space-between;
       gap: 10px;
       padding: 8px 14px;
-      border-bottom: 1px solid var(--border);
-      background: var(--code-bg);
+      border-bottom: 1px solid var(--rule-d);
+      background: var(--night);
     }
     .filter-group {
       display: flex;
@@ -362,148 +82,152 @@
     }
     .filter-btn {
       background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 2px 8px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
+      color: var(--mist);
+      border: 1px solid var(--rule-d);
+      border-radius: var(--radius);
+      padding: 3px 8px;
+      font: 500 11.5px/1.2 var(--data);
       cursor: pointer;
     }
+    .filter-btn:hover { color: var(--white); border-color: var(--sounding); }
     .filter-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--accent);
+      background: var(--watch);
+      color: var(--white);
+      border-color: var(--magenta-d);
     }
     .search-input {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 5px;
+      background: var(--watch);
+      color: var(--white);
+      border: 1px solid var(--rule-d);
+      border-radius: var(--radius);
       padding: 4px 9px;
-      font-family: var(--font-mono);
-      font-size: 12px;
+      font: 400 12px/1.2 var(--data);
       width: 220px;
       max-width: 100%;
     }
-    .search-input:focus { outline: none; border-color: var(--accent); }
+    .search-input::placeholder { color: var(--sounding); }
+    .search-input:focus { outline: none; border-color: var(--magenta-d); }
 
     .sim-body {
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      min-height: 320px;
+      min-height: 310px;
     }
     .frame-list {
-      border-right: 1px solid var(--border);
+      border-right: 1px solid var(--rule-d);
       max-height: 360px;
       overflow-y: auto;
       padding: 8px;
       display: flex;
       flex-direction: column;
       gap: 5px;
-      background: var(--code-bg);
+      background: var(--night);
     }
     .frame-row {
       display: grid;
-      grid-template-columns: 92px 88px minmax(0, 1fr);
+      grid-template-columns: 92px 84px minmax(0, 1fr);
       align-items: center;
       gap: 8px;
       padding: 6px 8px;
-      border-radius: 6px;
+      border-radius: var(--radius);
       border: 1px solid transparent;
-      background: var(--surface);
+      background: var(--watch);
       cursor: pointer;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
+      font: 400 11.5px/1.35 var(--data);
       text-align: left;
-      color: var(--text);
+      color: var(--white);
       width: 100%;
     }
-    .frame-row:hover { border-color: var(--border-strong); }
-    .frame-row.selected { border-color: var(--accent); background: var(--accent-soft); }
-    .frame-cursor { color: var(--muted); font-size: 11px; }
+    .frame-row:hover { border-color: var(--sounding); }
+    .frame-row.selected {
+      border-color: var(--magenta-d);
+      background: #1a3358;
+    }
+    .frame-cursor { color: var(--sounding); font-size: 11px; }
     .frame-kind {
       display: inline-block;
       padding: 1px 6px;
-      border-radius: 4px;
+      border-radius: 3px;
       font-size: 10.5px;
       font-weight: 600;
       text-align: center;
+      border: 1px solid var(--rule-d);
     }
-    .k-snapshot { background: var(--purple-soft); color: var(--purple); }
-    .k-message { background: var(--accent-soft); color: var(--accent); }
-    .k-ask { background: var(--amber-soft); color: var(--amber); }
-    .k-answer { background: var(--green-soft); color: var(--green); }
-    .k-done { background: var(--green-soft); color: var(--green); }
-    .k-ping { background: var(--surface-2); color: var(--muted); }
+    .k-snapshot { background: rgba(240, 106, 168, 0.14); color: var(--magenta-d); border-color: rgba(240, 106, 168, 0.35); }
+    .k-message { background: rgba(169, 189, 212, 0.14); color: var(--white); border-color: var(--rule-d); }
+    .k-ask { background: rgba(224, 72, 62, 0.16); color: #ff8c84; border-color: rgba(224, 72, 62, 0.45); }
+    .k-answer { background: rgba(47, 174, 116, 0.16); color: #6ee0aa; border-color: rgba(47, 174, 116, 0.45); }
+    .k-done { background: rgba(47, 174, 116, 0.16); color: #6ee0aa; border-color: rgba(47, 174, 116, 0.45); }
+    .k-ping { background: transparent; color: var(--sounding); border-color: var(--rule-d); }
     .frame-summary {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: var(--text-2);
+      color: var(--mist);
     }
 
     .inspector-pane {
       display: flex;
       flex-direction: column;
-      background: var(--surface);
+      background: var(--watch);
       max-height: 360px;
       overflow-y: auto;
     }
     .ask-banner {
       display: none;
       padding: 10px 12px;
-      background: var(--amber-soft);
-      border-bottom: 1px solid var(--border);
-      font-size: 12.5px;
+      background: rgba(224, 72, 62, 0.15);
+      border-bottom: 1px solid rgba(224, 72, 62, 0.45);
+      font-size: 13px;
+      color: var(--white);
     }
-    .ask-banner.visible { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .ask-banner.visible {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .ask-actions { display: flex; gap: 6px; }
     .btn-approve {
-      background: var(--green);
-      color: #0b0d11;
+      background: var(--stbd);
+      color: var(--night);
       border: 0;
-      border-radius: 5px;
+      border-radius: var(--radius);
       padding: 4px 10px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 700;
+      font: 700 11.5px/1.2 var(--data);
       cursor: pointer;
     }
     .btn-deny {
-      background: var(--red-soft);
-      color: var(--red);
-      border: 1px solid var(--red);
-      border-radius: 5px;
+      background: rgba(224, 72, 62, 0.16);
+      color: #ff9c95;
+      border: 1px solid var(--port);
+      border-radius: var(--radius);
       padding: 4px 10px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 600;
+      font: 600 11.5px/1.2 var(--data);
       cursor: pointer;
     }
     .pane-section {
       padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--rule-d);
     }
     .pane-section:last-child { border-bottom: 0; }
     .pane-label {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
+      font: 500 10.5px/1.3 var(--data);
       text-transform: uppercase;
       letter-spacing: 0.07em;
-      color: var(--muted);
+      color: var(--sounding);
       margin-bottom: 6px;
     }
     .wire-pre {
       margin: 0;
       padding: 10px;
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 11.5px;
-      line-height: 1.45;
+      background: var(--night);
+      border: 1px solid var(--rule-d);
+      border-radius: var(--radius);
+      font: 400 11.5px/1.45 var(--data);
       overflow-x: auto;
-      color: var(--text-2);
+      color: var(--white);
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -511,349 +235,265 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
+      font: 400 11.5px/1.3 var(--data);
     }
     .state-kv {
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 5px;
+      background: var(--night);
+      border: 1px solid var(--rule-d);
+      border-radius: var(--radius);
       padding: 6px 8px;
     }
-    .state-kv span { display: block; color: var(--muted); font-size: 10px; }
-    .state-kv strong { color: var(--text); font-weight: 600; }
+    .state-kv span { display: block; color: var(--sounding); font-size: 10px; margin-bottom: 2px; }
+    .state-kv strong { color: var(--white); font-weight: 600; }
 
-    /* Sections */
-    section {
-      padding: 36px 0;
-      border-top: 1px solid var(--border);
-    }
-    h2 {
-      margin: 0 0 8px;
-      font-size: 1.35rem;
-      letter-spacing: -0.02em;
-    }
-    .sec-lead {
-      margin: 0 0 20px;
-      color: var(--text-2);
-      max-width: 68ch;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
-    .card-kicker {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 6px;
-    }
-    .card h3 { margin: 0 0 8px; font-size: 15px; }
-    .card p { margin: 0 0 10px; font-size: 13.5px; color: var(--text-2); }
-    .card .mods {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    /* Comparison Table */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      text-align: left;
-    }
-    th, td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-    th {
-      background: var(--surface-2);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    tr:last-child td { border-bottom: 0; }
-    tr.highlight-row td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
-    td strong { color: var(--text); }
-
-    /* Code Row */
-    .grid-2 {
+    /* Wiring code examples grid */
+    .wire-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 16px;
     }
-    .code-panel {
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
+    .adm-row-kicker {
+      display: block;
+      font: 500 11.5px/1.3 var(--data);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
     }
-    .code-panel-bar {
-      padding: 8px 12px;
-      background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
+    .adm-row-mods {
+      margin-top: 8px;
+      font: 400 12px/1.5 var(--data);
       color: var(--muted);
     }
-    .code-panel pre {
-      margin: 0;
-      padding: 12px;
-      font-size: 12px;
-      line-height: 1.5;
-      overflow-x: auto;
-      color: var(--text-2);
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 24px 0 36px;
-      font-size: 13px;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    footer .links { display: flex; flex-wrap: wrap; gap: 16px; font-family: var(--font-mono); font-size: 12px; }
 
     @media (max-width: 860px) {
-      .sim-body, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .frame-list { border-right: 0; border-bottom: 1px solid var(--border); max-height: 240px; }
-      .nav-links a:not(.keep) { display: none; }
+      .sim-body, .wire-grid { grid-template-columns: 1fr; }
+      .frame-list { border-right: 0; border-bottom: 1px solid var(--rule-d); max-height: 240px; }
     }
   </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="#">
-      <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="2" y="2" width="28" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="2.2"/>
-        <path d="M9 22 L16 10 L23 22" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="16" cy="10" r="2.4" fill="var(--green)"/>
-      </svg>
-      leyline
-    </a>
-    <span class="badge">v0.10.0</span>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="#simulator">Inspector</a>
-      <a href="#primitives">Primitives</a>
-      <a href="#compare">Compare</a>
-      <a class="keep" href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a>
-      <a class="keep" href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
-      <a class="keep" href="https://github.com/lavallee/leyline">GitHub</a>
-      <button id="theme-toggle" class="btn-ghost" type="button" aria-label="Toggle color theme">theme</button>
-    </nav>
-  </div>
-</header>
+<div class="adm-hero-band">
+  <div class="adm-wrap">
+    <header class="adm-nav">
+      <a class="adm-brand" href="#">
+        <img src="lyra-forge-favicon.svg" alt="" width="24" height="24">
+        <span class="adm-brand-name">leyline</span>
+        <span class="adm-ver">v0.10.0</span>
+      </a>
+      <nav class="adm-nav-links" aria-label="Primary">
+        <a href="#simulator">Inspector</a>
+        <a href="#primitives">Primitives</a>
+        <a href="#compare">Compare</a>
+        <a href="#wire">Wire</a>
+        <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a>
+        <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
+        <a href="https://github.com/lavallee/leyline">GitHub</a>
+        <button id="theme-toggle" class="adm-theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
+      </nav>
+    </header>
 
-<main class="wrap">
-  <div class="hero">
-    <div class="kicker">
-      <span>Node 22+ ESM</span>
-      <span>·</span>
-      <span>Zero server dependencies</span>
-      <span>·</span>
-      <span>React 19 optional peer</span>
-      <span>·</span>
-      <span>MIT</span>
-    </div>
-    <h1>Multi-provider agent conversation runtime — SSE wire protocol, MCP tools, and inspectable React shell.</h1>
-    <p class="sub">
-      Durable conversation store, pluggable coding-agent providers (Codex, ACP, CLI, HTTP), resumable <code>Last-Event-ID</code> SSE streaming, loopback MCP bridges, and a matching React 19 UI — without imposing a document format.
-    </p>
+    <div class="adm-hero">
+      <p class="adm-eyebrow">Node 22+ ESM · Zero server dependencies · React 19 optional peer · MIT</p>
+      <h1>Multi-provider agent conversation runtime.</h1>
+      <p class="adm-lede">
+        Durable conversation store, pluggable coding-agent providers (Codex, ACP, CLI, HTTP), resumable <code>Last-Event-ID</code> SSE streaming, loopback MCP bridges, and an inspectable React 19 shell — without imposing a document format.
+      </p>
 
-    <div class="install-shell">
       <div class="install-tabs" role="tablist" aria-label="Install method">
-        <button class="tab-pill active" type="button" role="tab" aria-selected="true" data-cmd="git clone https://github.com/lavallee/leyline && cd leyline && npm run test:examples" data-note="Zero API keys · zero npm install for server modules">Quickstart (zero install)</button>
-        <button class="tab-pill" type="button" role="tab" aria-selected="false" data-cmd="npm install @lyra-forge/leyline" data-note="Pinned via GitHub tarball / release (not yet on public npmjs)">Package install</button>
+        <button class="adm-tab is-active" type="button" role="tab" aria-selected="true" data-cmd="git clone https://github.com/lavallee/leyline && cd leyline && npm run test:examples" data-note="Zero API keys · zero npm install for server modules">Quickstart (zero install)</button>
+        <button class="adm-tab" type="button" role="tab" aria-selected="false" data-cmd="npm install @lyra-forge/leyline" data-note="Pinned via GitHub tarball / release (not yet on public npmjs)">Package install</button>
       </div>
-      <div class="cmd-bar">
-        <div class="cmd-text"><span class="prompt">$</span><span id="install-cmd">git clone https://github.com/lavallee/leyline && cd leyline && npm run test:examples</span></div>
-        <button id="copy-install" class="copy-btn" type="button">Copy</button>
+
+      <div class="adm-cta-row">
+        <div class="adm-cmdbar">
+          <span class="adm-prompt" aria-hidden="true">$</span>
+          <code id="install-cmd">git clone https://github.com/lavallee/leyline && cd leyline && npm run test:examples</code>
+          <button id="copy-install" class="adm-copy-btn" type="button">Copy</button>
+        </div>
+        <a class="adm-btn-primary" href="https://github.com/lavallee/leyline">GitHub Repo →</a>
+        <a class="adm-btn-ghost" href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a>
+        <a class="adm-btn-ghost" href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
       </div>
       <div id="install-note" class="install-note">Zero API keys · zero npm install for server modules</div>
-    </div>
 
-    <div class="hero-links">
-      <a href="https://github.com/lavallee/leyline">GitHub Repo →</a>
-      <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">docs/wire-protocol.md →</a>
-      <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt (Agent API Brief) →</a>
-      <a href="https://github.com/lavallee/leyline/blob/main/CHANGELOG.md">CHANGELOG.md →</a>
-    </div>
-
-    <!-- Viewport 1 Interactive Browser Event Stream Inspector Simulator -->
-    <div id="simulator" class="sim-card" aria-label="Interactive Leyline SSE Event Stream Inspector Simulator">
-      <div class="sim-header">
-        <div class="sim-title-group">
-          <span id="sim-dot" class="status-dot"></span>
-          <span class="sim-title">EventStreamInspector · GET /stream/spec-1</span>
-          <span id="sim-cursor" class="cursor-pill">cursor: 8f3a1c2d:0</span>
-          <span id="sim-count" class="cursor-pill">0 frames</span>
-        </div>
-        <div class="scenario-bar" role="group" aria-label="Simulation scenarios">
-          <button class="scenario-btn active" type="button" data-scenario="turn">1. Simulate Turn</button>
-          <button class="scenario-btn" type="button" data-scenario="approval">2. Simulate MCP Approval</button>
-          <button class="scenario-btn" type="button" data-scenario="swap">3. Swap Provider</button>
-        </div>
-      </div>
-
-      <div class="sim-toolbar">
-        <div class="filter-group" role="group" aria-label="Filter frames">
-          <button class="filter-btn active" type="button" data-filter="all">All</button>
-          <button class="filter-btn" type="button" data-filter="snapshot">snapshot</button>
-          <button class="filter-btn" type="button" data-filter="message">message</button>
-          <button class="filter-btn" type="button" data-filter="ask">ask / answer</button>
-          <button class="filter-btn" type="button" data-filter="done">done</button>
-        </div>
-        <div class="filter-group">
-          <input id="frame-search" class="search-input" type="search" placeholder="Filter type, turnId, payload...">
-          <button id="clear-frames" class="filter-btn" type="button">Clear</button>
-        </div>
-      </div>
-
-      <div class="sim-body">
-        <div id="frame-list" class="frame-list" role="listbox" aria-label="Streamed SSE frames"></div>
-
-        <div class="inspector-pane">
-          <div id="ask-banner" class="ask-banner" role="region" aria-live="polite">
-            <div>
-              <strong>Pending MCP Ask:</strong> <code id="ask-label">delete_section({"section":"appendix"})</code>
-            </div>
-            <div class="ask-actions">
-              <button id="btn-approve" class="btn-approve" type="button">Approve</button>
-              <button id="btn-deny" class="btn-deny" type="button">Deny</button>
-            </div>
+      <!-- Viewport 1 Interactive Browser Event Stream Inspector Simulator -->
+      <div id="simulator" class="adm-panel" aria-label="Interactive Leyline SSE Event Stream Inspector Simulator">
+        <div class="adm-panel-bar">
+          <div class="sim-title-group">
+            <span id="sim-dot" class="status-dot"></span>
+            <span class="sim-title">EventStreamInspector · GET /stream/spec-1</span>
+            <span id="sim-cursor" class="cursor-pill">cursor: 8f3a1c2d:0</span>
+            <span id="sim-count" class="cursor-pill">0 frames</span>
           </div>
-
-          <div class="pane-section">
-            <div class="pane-label">Raw SSE Wire Frame</div>
-            <pre id="wire-detail" class="wire-pre">Select a scenario above or click any frame to inspect its exact SSE wire envelope.</pre>
+          <div class="adm-tabs" role="group" aria-label="Simulation scenarios">
+            <button class="adm-tab scenario-btn is-active" type="button" data-scenario="turn">1. Simulate Turn</button>
+            <button class="adm-tab scenario-btn" type="button" data-scenario="approval">2. Simulate MCP Approval</button>
+            <button class="adm-tab scenario-btn" type="button" data-scenario="swap">3. Swap Provider</button>
           </div>
+        </div>
 
-          <div class="pane-section">
-            <div class="pane-label">Reduced Client State (applyEvent)</div>
-            <div class="state-grid">
-              <div class="state-kv"><span>Last-Event-ID</span><strong id="st-cursor">8f3a1c2d:0</strong></div>
-              <div class="state-kv"><span>Active Provider</span><strong id="st-provider">codex-app-server</strong></div>
-              <div class="state-kv"><span>Turns / Status</span><strong id="st-turns">0 · idle</strong></div>
-              <div class="state-kv"><span>Last Provenance / Usage</span><strong id="st-usage">—</strong></div>
+        <div class="sim-toolbar">
+          <div class="filter-group" role="group" aria-label="Filter frames">
+            <button class="filter-btn active" type="button" data-filter="all">All</button>
+            <button class="filter-btn" type="button" data-filter="snapshot">snapshot</button>
+            <button class="filter-btn" type="button" data-filter="message">message</button>
+            <button class="filter-btn" type="button" data-filter="ask">ask / answer</button>
+            <button class="filter-btn" type="button" data-filter="done">done</button>
+          </div>
+          <div class="filter-group">
+            <input id="frame-search" class="search-input" type="search" placeholder="Filter type, turnId, payload...">
+            <button id="clear-frames" class="filter-btn" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div class="sim-body">
+          <div id="frame-list" class="frame-list" role="listbox" aria-label="Streamed SSE frames"></div>
+
+          <div class="inspector-pane">
+            <div id="ask-banner" class="ask-banner" role="region" aria-live="polite">
+              <div>
+                <strong>Pending MCP Ask:</strong> <code id="ask-label">delete_section({"section":"appendix"})</code>
+              </div>
+              <div class="ask-actions">
+                <button id="btn-approve" class="btn-approve" type="button">Approve</button>
+                <button id="btn-deny" class="btn-deny" type="button">Deny</button>
+              </div>
+            </div>
+
+            <div class="pane-section">
+              <div class="pane-label">Raw SSE Wire Frame</div>
+              <pre id="wire-detail" class="wire-pre">Select a scenario above or click any frame to inspect its exact SSE wire envelope.</pre>
+            </div>
+
+            <div class="pane-section">
+              <div class="pane-label">Reduced Client State (applyEvent)</div>
+              <div class="state-grid">
+                <div class="state-kv"><span>Last-Event-ID</span><strong id="st-cursor">8f3a1c2d:0</strong></div>
+                <div class="state-kv"><span>Active Provider</span><strong id="st-provider">codex-app-server</strong></div>
+                <div class="state-kv"><span>Turns / Status</span><strong id="st-turns">0 · idle</strong></div>
+                <div class="state-kv"><span>Last Provenance / Usage</span><strong id="st-usage">—</strong></div>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+</div>
 
-  <section id="primitives">
-    <h2>Three layers, zero framework lock-in</h2>
-    <p class="sec-lead">
-      Leyline owns the conversation plumbing between a person, a coding agent, and a host document. Document schemas, permissions, prompts, and auth stay in your host.
-    </p>
-    <div class="grid-3">
-      <div class="card">
-        <div class="card-kicker">01 · Server Primitives</div>
-        <h3>Durable turns, lanes &amp; MCP bridge</h3>
-        <p>Append-only per-conversation event log with crash recovery, parallel lanes, steering, async asks, edit proposals with fates, and a stdio MCP server exposing host operations.</p>
-        <div class="mods">./server/conversations · ./server/mcp · ./server/proposals · ./server/providers/*</div>
-      </div>
-      <div class="card">
-        <div class="card-kicker">02 · SSE Wire Protocol</div>
-        <h3>Resumable cursors &amp; shared reducer</h3>
-        <p>Standard <code>text/event-stream</code> with <code>&lt;epoch&gt;:&lt;seq&gt;</code> cursors, gap detection (<code>reason: "gap"</code>), slow-client backpressure (<code>reason: "lag"</code>), and one <code>applyEvent</code> reducer on server and browser.</p>
-        <div class="mods">./server/stream · ./server/events · ./stream-client</div>
-      </div>
-      <div class="card">
-        <div class="card-kicker">03 · Inspectable Shell</div>
-        <h3>React 19 components + mountShell</h3>
-        <p>Props-driven chat panel, dock, history panel, routine menu, and toggleable <code>EventStreamInspector</code> drawer. Never fetches URLs itself; mounts into non-React hosts via <code>mountShell</code>.</p>
-        <div class="mods">. · ./shell · ./event-stream-inspector · ./history-panel</div>
+<main class="adm-main">
+  <section id="primitives" class="adm-section">
+    <div class="adm-wrap">
+      <h2>Three layers, zero framework lock-in</h2>
+      <p class="adm-section-lead">
+        Leyline owns the conversation plumbing between a person, a coding agent, and a host document. Document schemas, permissions, prompts, and auth stay in your host.
+      </p>
+      <ul class="adm-rows">
+        <li class="adm-row">
+          <div>
+            <span class="adm-row-kicker">01 · Server Primitives</span>
+            <h3>Durable turns, lanes &amp; MCP bridge</h3>
+          </div>
+          <div>
+            <p>Append-only per-conversation event log with crash recovery, parallel lanes, steering, async asks, edit proposals with fates, and a stdio MCP server exposing host operations.</p>
+            <div class="adm-row-mods"><code>./server/conversations</code> · <code>./server/mcp</code> · <code>./server/proposals</code> · <code>./server/providers/*</code></div>
+          </div>
+        </li>
+        <li class="adm-row">
+          <div>
+            <span class="adm-row-kicker">02 · SSE Wire Protocol</span>
+            <h3>Resumable cursors &amp; shared reducer</h3>
+          </div>
+          <div>
+            <p>Standard <code>text/event-stream</code> with <code>&lt;epoch&gt;:&lt;seq&gt;</code> cursors, gap detection (<code>reason: "gap"</code>), slow-client backpressure (<code>reason: "lag"</code>), and one <code>applyEvent</code> reducer on server and browser.</p>
+            <div class="adm-row-mods"><code>./server/stream</code> · <code>./server/events</code> · <code>./stream-client</code></div>
+          </div>
+        </li>
+        <li class="adm-row">
+          <div>
+            <span class="adm-row-kicker">03 · Inspectable Shell</span>
+            <h3>React 19 components + mountShell</h3>
+          </div>
+          <div>
+            <p>Props-driven chat panel, dock, history panel, routine menu, and toggleable <code>EventStreamInspector</code> drawer. Never fetches URLs itself; mounts into non-React hosts via <code>mountShell</code>.</p>
+            <div class="adm-row-mods"><code>.</code> · <code>./shell</code> · <code>./event-stream-inspector</code> · <code>./history-panel</code></div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="adm-source">
+        <strong>Boundary contract:</strong> Server modules are plain Node 22+ <code>.mjs</code> files with zero runtime dependencies. <span class="adm-st adm-st-person">Person</span> approvals and host auth stay in your server; <span class="adm-st adm-st-agent">Agent</span> turns, asks, and edit proposals stream through the same resumable log.
       </div>
     </div>
   </section>
 
-  <section id="compare">
-    <h2>Honest comparison</h2>
-    <p class="sec-lead">
-      Leyline occupies the space between single-agent chat kits and full CRDT sync engines. Pick the tool that matches your actual problem.
-    </p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Tool</th>
-            <th>Core Focus</th>
-            <th>Resumable Stream &amp; Store</th>
-            <th>Document Proposals &amp; Multi-Provider</th>
-            <th>When to Choose It</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="highlight-row">
-            <td><strong>Leyline</strong></td>
-            <td>Document-sharing agent runtime + React 19 shell</td>
-            <td>Built-in append-only JSONL store + zero-dep SSE with <code>&lt;epoch&gt;:&lt;seq&gt;</code> <code>Last-Event-ID</code> &amp; backpressure</td>
-            <td>Proposals ledger with fates, request-scoped undo, activity feed, Codex/ACP/CLI/HTTP adapters, loopback MCP</td>
-            <td>You are building a local or self-hosted tool where a person and coding agents co-edit a document and want zero server deps.</td>
-          </tr>
-          <tr>
-            <td><strong>Vercel AI SDK</strong></td>
-            <td>Typed LLM streaming &amp; React chat hooks</td>
-            <td>Typed SSE UI stream; stream resume requires external Redis + <code>resumable-stream</code></td>
-            <td>Broad model API provider catalog; no document proposals ledger, edit fates, or second-person activity tracking</td>
-            <td>You are building a web chatbot or SaaS AI feature calling hosted LLM APIs directly with Next.js/React hooks.</td>
-          </tr>
-          <tr>
-            <td><strong>LangGraph</strong></td>
-            <td>Stateful agent workflow graph runtime</td>
-            <td>Per-thread checkpointers (SQLite/Postgres) with <code>interrupt()</code> / <code>Command({ resume })</code></td>
-            <td>No UI shell and no document proposals model; resumed nodes replay from node start (requiring idempotent side effects)</td>
-            <td>You need multi-step, branching backend agent workflows with durable graph checkpoints across servers.</td>
-          </tr>
-          <tr>
-            <td><strong>CopilotKit</strong></td>
-            <td>React copilot kit &amp; AG-UI event protocol</td>
-            <td>~30 named AG-UI events with state snapshots/JSON Patch deltas and run interrupts</td>
-            <td>Shared app/agent state and framework adapters (LangGraph, Mastra, etc.); no document edit-fate ledger or request-scoped undo</td>
-            <td>You want drop-in in-app copilot widgets wired to an existing LangGraph, Mastra, or Pydantic AI backend.</td>
-          </tr>
-        </tbody>
-      </table>
+  <section id="compare" class="adm-section">
+    <div class="adm-wrap">
+      <h2>Honest comparison</h2>
+      <p class="adm-section-lead">
+        Leyline occupies the space between single-agent chat kits and full CRDT sync engines. Pick the tool that matches your actual problem.
+      </p>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Core Focus</th>
+              <th scope="col">Resumable Stream &amp; Store</th>
+              <th scope="col">Document Proposals &amp; Multi-Provider</th>
+              <th scope="col">When to Choose It</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Leyline</strong></td>
+              <td>Document-sharing agent runtime + React 19 shell</td>
+              <td>Built-in append-only JSONL store + zero-dep SSE with <code>&lt;epoch&gt;:&lt;seq&gt;</code> <code>Last-Event-ID</code> &amp; backpressure</td>
+              <td>Proposals ledger with fates, request-scoped undo, activity feed, Codex/ACP/CLI/HTTP adapters, loopback MCP</td>
+              <td>You are building a local or self-hosted tool where a person and coding agents co-edit a document and want zero server deps.</td>
+            </tr>
+            <tr>
+              <td><strong>Vercel AI SDK</strong></td>
+              <td>Typed LLM streaming &amp; React chat hooks</td>
+              <td>Typed SSE UI stream; stream resume requires external Redis + <code>resumable-stream</code></td>
+              <td>Broad model API provider catalog; no document proposals ledger, edit fates, or second-person activity tracking</td>
+              <td>You are building a web chatbot or SaaS AI feature calling hosted LLM APIs directly with Next.js/React hooks.</td>
+            </tr>
+            <tr>
+              <td><strong>LangGraph</strong></td>
+              <td>Stateful agent workflow graph runtime</td>
+              <td>Per-thread checkpointers (SQLite/Postgres) with <code>interrupt()</code> / <code>Command({ resume })</code></td>
+              <td>No UI shell and no document proposals model; resumed nodes replay from node start (requiring idempotent side effects)</td>
+              <td>You need multi-step, branching backend agent workflows with durable graph checkpoints across servers.</td>
+            </tr>
+            <tr>
+              <td><strong>CopilotKit</strong></td>
+              <td>React copilot kit &amp; AG-UI event protocol</td>
+              <td>~30 named AG-UI events with state snapshots/JSON Patch deltas and run interrupts</td>
+              <td>Shared app/agent state and framework adapters (LangGraph, Mastra, etc.); no document edit-fate ledger or request-scoped undo</td>
+              <td>You want drop-in in-app copilot widgets wired to an existing LangGraph, Mastra, or Pydantic AI backend.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2>Wire it in 20 lines</h2>
-    <p class="sec-lead">
-      Server modules are plain <code>.mjs</code> files with zero runtime dependencies. Attach <code>followConversation</code> and <code>EventStreamInspector</code> on the client to see every frame live.
-    </p>
-    <div class="grid-2">
-      <div class="code-panel">
-        <div class="code-panel-bar">server.mjs — durable store + resumable SSE</div>
-        <pre><code>import { createConversationStore } from '@lyra-forge/leyline/server/conversations';
+  <section id="wire" class="adm-section">
+    <div class="adm-wrap">
+      <h2>Wire it in 20 lines</h2>
+      <p class="adm-section-lead">
+        Server modules are plain <code>.mjs</code> files with zero runtime dependencies. Attach <code>followConversation</code> and <code>EventStreamInspector</code> on the client to see every frame live.
+      </p>
+      <div class="wire-grid">
+        <div class="adm-panel">
+          <div class="adm-panel-bar">
+            <span class="sim-title">server.mjs — durable store + resumable SSE</span>
+          </div>
+          <div class="adm-panel-body">
+            <pre><code>import { createConversationStore } from '@lyra-forge/leyline/server/conversations';
 import { streamConversation } from '@lyra-forge/leyline/server/stream';
 
 const store = createConversationStore({
@@ -873,10 +513,14 @@ const store = createConversationStore({
 
 // Inside your HTTP handler (after host auth):
 // streamConversation(store, docKey, req, res);</code></pre>
-      </div>
-      <div class="code-panel">
-        <div class="code-panel-bar">inspector.tsx — live EventStreamInspector drawer</div>
-        <pre><code>import { useEffect, useState } from 'react';
+          </div>
+        </div>
+        <div class="adm-panel">
+          <div class="adm-panel-bar">
+            <span class="sim-title">inspector.tsx — live EventStreamInspector drawer</span>
+          </div>
+          <div class="adm-panel-body">
+            <pre><code>import { useEffect, useState } from 'react';
 import { followConversation } from '@lyra-forge/leyline/stream-client';
 import {
   EventStreamInspector,
@@ -899,46 +543,82 @@ export function LiveStreamView({ streamUrl }: { streamUrl: string }) {
 
   return &lt;EventStreamInspector store={inspector.store} status={status} cursor={cursor} /&gt;;
 }</code></pre>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="wrap">
-  <div>Leyline v0.10.0 · Zero-dependency Node.js 22+ server primitives &amp; React 19 UI · MIT Licensed</div>
-  <div class="links">
-    <a href="https://github.com/lavallee/leyline">GitHub</a>
-    <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a>
-    <a href="https://github.com/lavallee/leyline/blob/main/docs/landscape.md">Landscape</a>
-    <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
+<footer class="adm-footer">
+  <div class="adm-wrap">
+    <div class="adm-footer-top">
+      <a class="adm-footer-brand" href="https://lyra-forge.com">
+        <img src="lyra-forge-favicon.svg" alt="" width="22" height="22">
+        <span>Lyra Forge OSS</span>
+      </a>
+      <div class="adm-nav-links">
+        <a href="https://lyra-forge.com">lyra-forge.com</a>
+        <a href="https://lavallee.github.io/">lavallee.github.io</a>
+        <a href="https://github.com/lavallee/leyline">GitHub</a>
+        <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
+      </div>
+    </div>
+    <ul class="adm-siblings" aria-label="Lyra Forge OSS tools">
+      <li><a href="https://lavallee.github.io/somm/">somm</a></li>
+      <li><a href="https://lavallee.github.io/milton/">milton</a></li>
+      <li><a href="https://lavallee.github.io/vizier/">vizier</a></li>
+      <li><a href="https://lavallee.github.io/artoo/">artoo</a></li>
+      <li><a href="https://lavallee.github.io/daymark/">daymark</a></li>
+      <li><a href="https://lavallee.github.io/spindle/">spindle</a></li>
+      <li><a href="https://lavallee.github.io/toucan/">toucan</a></li>
+      <li><a href="https://lavallee.github.io/flip/">flip</a></li>
+      <li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li>
+      <li><a href="https://lavallee.github.io/leyline/" aria-current="page">leyline</a></li>
+    </ul>
+    <div class="adm-footer-meta">
+      <span>Leyline v0.10.0 · Zero-dependency Node.js 22+ server primitives &amp; React 19 UI · MIT Licensed</span>
+      <span>
+        <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a> ·
+        <a href="https://github.com/lavallee/leyline/blob/main/docs/landscape.md">Landscape</a> ·
+        <a href="https://github.com/lavallee/leyline/blob/main/CHANGELOG.md">CHANGELOG</a>
+      </span>
+    </div>
   </div>
 </footer>
 
 <script>
 (() => {
-  // Theme toggle (persisted, respects OS preference by default)
+  // Theme toggle (A2 Admiralty light default, flips to A3 Night Watch dark)
   const root = document.documentElement;
+  const themeBtn = document.getElementById('theme-toggle');
   const saved = localStorage.getItem('leyline-theme');
-  if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
-  document.getElementById('theme-toggle').addEventListener('click', () => {
-    const isLight = root.getAttribute('data-theme') === 'light' ||
-      (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: light)').matches);
-    const next = isLight ? 'dark' : 'light';
+  if (saved === 'dark' || saved === 'light') {
+    root.setAttribute('data-theme', saved);
+  }
+  function syncThemeLabel() {
+    const isDark = root.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light' : 'Dark';
+  }
+  syncThemeLabel();
+  themeBtn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     localStorage.setItem('leyline-theme', next);
+    syncThemeLabel();
   });
 
   // Install tab + copy bar
   const cmdEl = document.getElementById('install-cmd');
   const noteEl = document.getElementById('install-note');
   const copyBtn = document.getElementById('copy-install');
-  document.querySelectorAll('.tab-pill').forEach(btn => {
+  document.querySelectorAll('.install-tabs .adm-tab').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-pill').forEach(b => {
-        b.classList.remove('active');
+      document.querySelectorAll('.install-tabs .adm-tab').forEach(b => {
+        b.classList.remove('is-active');
         b.setAttribute('aria-selected', 'false');
       });
-      btn.classList.add('active');
+      btn.classList.add('is-active');
       btn.setAttribute('aria-selected', 'true');
       cmdEl.textContent = btn.dataset.cmd;
       noteEl.textContent = btn.dataset.note;
@@ -1092,7 +772,7 @@ export function LiveStreamView({ streamUrl }: { streamUrl: string }) {
   function runScenario(name) {
     resetStream();
     document.querySelectorAll('.scenario-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.scenario === name);
+      b.classList.toggle('is-active', b.dataset.scenario === name);
     });
 
     if (name === 'turn') {
