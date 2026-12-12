@@ -9,6 +9,7 @@ Leyline gives your document editor a durable conversation store, pluggable codin
 - **ESM only, Node 22+.**
 - **Zero-dependency server modules:** plain `.mjs` files that run directly in Node with no build step.
 - **React 19 UI source:** shipped as `.tsx` components (`react`/`react-dom` are optional peers for server-only consumers).
+- **Overview & live SSE simulator:** see [`docs/index.html`](docs/index.html) ([GitHub Pages](https://lavallee.github.io/leyline/)).
 - **Agent-ready:** see [`llms.txt`](./llms.txt) for a concise one-page API brief.
 
 ---

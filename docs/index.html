@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leyline — Multi-provider agent conversation runtime</title>
+  <meta name="description" content="Multi-provider agent conversation runtime — resumable SSE wire protocol, MCP tools, durable turn store, and inspectable React 19 shell. Zero-dependency Node.js 22+ server primitives.">
+  <meta property="og:title" content="Leyline — Multi-provider agent conversation runtime">
+  <meta property="og:description" content="Zero-dependency Node.js server primitives and React 19 UI components for tools where people and coding agents share a document. Resumable SSE wire protocol, MCP tools, and live EventStreamInspector.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lavallee.github.io/leyline/">
+  <meta property="og:site_name" content="Leyline">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Leyline — Multi-provider agent conversation runtime">
+  <meta name="twitter:description" content="Resumable SSE wire protocol, MCP tools, durable conversation store, and inspectable React 19 shell. Zero-dependency Node 22+ server modules.">
+  <link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt" title="Leyline llms.txt">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='6' fill='%230c0d10' stroke='%2356b4e9' stroke-width='2'/%3E%3Cpath d='M9 21 L16 11 L23 21' fill='none' stroke='%2356b4e9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='11' r='2.2' fill='%234fbf8f'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b0d11;
+      --surface: #12151c;
+      --surface-2: #181c26;
+      --code-bg: #0e1016;
+      --border: #252a36;
+      --border-strong: #363d4f;
+      --text: #eceff4;
+      --text-2: #b9c1cf;
+      --muted: #828c9f;
+      --accent: #56b4e9;
+      --accent-soft: rgba(86, 180, 233, 0.14);
+      --green: #4fbf8f;
+      --green-soft: rgba(79, 191, 143, 0.14);
+      --amber: #e6a73c;
+      --amber-soft: rgba(230, 167, 60, 0.14);
+      --purple: #b48ead;
+      --purple-soft: rgba(180, 142, 173, 0.15);
+      --red: #e06c60;
+      --red-soft: rgba(224, 108, 96, 0.15);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+      --radius: 8px;
+      --radius-lg: 12px;
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8f6f1;
+      --surface: #ffffff;
+      --surface-2: #f1ede4;
+      --code-bg: #f4f1ea;
+      --border: #dfd9cc;
+      --border-strong: #c8c0af;
+      --text: #181c24;
+      --text-2: #3b4252;
+      --muted: #616b7d;
+      --accent: #0072b2;
+      --accent-soft: rgba(0, 114, 178, 0.1);
+      --green: #168055;
+      --green-soft: rgba(22, 128, 85, 0.11);
+      --amber: #9e6700;
+      --amber-soft: rgba(158, 103, 0, 0.11);
+      --purple: #7a4576;
+      --purple-soft: rgba(122, 69, 118, 0.11);
+      --red: #b53d32;
+      --red-soft: rgba(181, 61, 50, 0.11);
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]):not([data-theme="light"]) {
+        --bg: #f8f6f1;
+        --surface: #ffffff;
+        --surface-2: #f1ede4;
+        --code-bg: #f4f1ea;
+        --border: #dfd9cc;
+        --border-strong: #c8c0af;
+        --text: #181c24;
+        --text-2: #3b4252;
+        --muted: #616b7d;
+        --accent: #0072b2;
+        --accent-soft: rgba(0, 114, 178, 0.1);
+        --green: #168055;
+        --green-soft: rgba(22, 128, 85, 0.11);
+        --amber: #9e6700;
+        --amber-soft: rgba(158, 103, 0, 0.11);
+        --purple: #7a4576;
+        --purple-soft: rgba(122, 69, 118, 0.11);
+        --red: #b53d32;
+        --red-soft: rgba(181, 61, 50, 0.11);
+        color-scheme: light;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--font-mono); }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 54px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+    .brand:hover { text-decoration: none; color: var(--accent); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-left: auto;
+      font-size: 13px;
+    }
+    .nav-links a { color: var(--text-2); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+
+    /* Hero */
+    .hero {
+      padding: 36px 0 28px;
+    }
+    .kicker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      max-width: 28ch;
+    }
+    .hero .sub {
+      margin: 0 0 20px;
+      max-width: 68ch;
+      color: var(--text-2);
+      font-size: 16px;
+    }
+
+    /* Copyable Install Bar */
+    .install-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 780px;
+      margin-bottom: 18px;
+    }
+    .install-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .tab-pill.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .install-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+    .cmd-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--code-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    .cmd-text {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .cmd-text .prompt { color: var(--accent); user-select: none; margin-right: 8px; }
+    .copy-btn {
+      flex-shrink: 0;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--green); color: var(--green); }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      margin-bottom: 24px;
+    }
+
+    /* Interactive Inspector Simulator (Viewport 1) */
+    .sim-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .sim-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .sim-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .status-dot.waiting { background: var(--amber); }
+    .sim-title {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cursor-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .scenario-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .scenario-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .scenario-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--code-bg);
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .filter-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .search-input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      width: 220px;
+      max-width: 100%;
+    }
+    .search-input:focus { outline: none; border-color: var(--accent); }
+
+    .sim-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      min-height: 320px;
+    }
+    .frame-list {
+      border-right: 1px solid var(--border);
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--code-bg);
+    }
+    .frame-row {
+      display: grid;
+      grid-template-columns: 92px 88px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--surface);
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-align: left;
+      color: var(--text);
+      width: 100%;
+    }
+    .frame-row:hover { border-color: var(--border-strong); }
+    .frame-row.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .frame-cursor { color: var(--muted); font-size: 11px; }
+    .frame-kind {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .k-snapshot { background: var(--purple-soft); color: var(--purple); }
+    .k-message { background: var(--accent-soft); color: var(--accent); }
+    .k-ask { background: var(--amber-soft); color: var(--amber); }
+    .k-answer { background: var(--green-soft); color: var(--green); }
+    .k-done { background: var(--green-soft); color: var(--green); }
+    .k-ping { background: var(--surface-2); color: var(--muted); }
+    .frame-summary {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-2);
+    }
+
+    .inspector-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .ask-banner {
+      display: none;
+      padding: 10px 12px;
+      background: var(--amber-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .ask-banner.visible { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .ask-actions { display: flex; gap: 6px; }
+    .btn-approve {
+      background: var(--green);
+      color: #0b0d11;
+      border: 0;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-deny {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid var(--red);
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pane-section {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pane-section:last-child { border-bottom: 0; }
+    .pane-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .wire-pre {
+      margin: 0;
+      padding: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      overflow-x: auto;
+      color: var(--text-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+    .state-kv {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 8px;
+    }
+    .state-kv span { display: block; color: var(--muted); font-size: 10px; }
+    .state-kv strong { color: var(--text); font-weight: 600; }
+
+    /* Sections */
+    section {
+      padding: 36px 0;
+      border-top: 1px solid var(--border);
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .sec-lead {
+      margin: 0 0 20px;
+      color: var(--text-2);
+      max-width: 68ch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 15px; }
+    .card p { margin: 0 0 10px; font-size: 13.5px; color: var(--text-2); }
+    .card .mods {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr.highlight-row td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+    td strong { color: var(--text); }
+
+    /* Code Row */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .code-panel {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .code-panel-bar {
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .code-panel pre {
+      margin: 0;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      color: var(--text-2);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 36px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    footer .links { display: flex; flex-wrap: wrap; gap: 16px; font-family: var(--font-mono); font-size: 12px; }
+
+    @media (max-width: 860px) {
+      .sim-body, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .frame-list { border-right: 0; border-bottom: 1px solid var(--border); max-height: 240px; }
+      .nav-links a:not(.keep) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#">
+      <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2" y="2" width="28" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M9 22 L16 10 L23 22" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="10" r="2.4" fill="var(--green)"/>
+      </svg>
+      leyline
+    </a>
+    <span class="badge">v0.10.0</span>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#simulator">Inspector</a>
+      <a href="#primitives">Primitives</a>
+      <a href="#compare">Compare</a>
+      <a class="keep" href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a>
+      <a class="keep" href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
+      <a class="keep" href="https://github.com/lavallee/leyline">GitHub</a>
+      <button id="theme-toggle" class="btn-ghost" type="button" aria-label="Toggle color theme">theme</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="kicker">
+      <span>Node 22+ ESM</span>
+      <span>·</span>
+      <span>Zero server dependencies</span>
+      <span>·</span>
+      <span>React 19 optional peer</span>
+      <span>·</span>
+      <span>MIT</span>
+    </div>
+    <h1>Multi-provider agent conversation runtime — SSE wire protocol, MCP tools, and inspectable React shell.</h1>
+    <p class="sub">
+      Durable conversation store, pluggable coding-agent providers (Codex, ACP, CLI, HTTP), resumable <code>Last-Event-ID</code> SSE streaming, loopback MCP bridges, and a matching React 19 UI — without imposing a document format.
+    </p>
+
+    <div class="install-shell">
+      <div class="install-tabs" role="tablist" aria-label="Install method">
+        <button class="tab-pill active" type="button" role="tab" aria-selected="true" data-cmd="git clone https://github.com/lavallee/leyline && cd leyline && npm run test:examples" data-note="Zero API keys · zero npm install for server modules">Quickstart (zero install)</button>
+        <button class="tab-pill" type="button" role="tab" aria-selected="false" data-cmd="npm install @lyra-forge/leyline" data-note="Pinned via GitHub tarball / release (not yet on public npmjs)">Package install</button>
+      </div>
+      <div class="cmd-bar">
+        <div class="cmd-text"><span class="prompt">$</span><span id="install-cmd">git clone https://github.com/lavallee/leyline && cd leyline && npm run test:examples</span></div>
+        <button id="copy-install" class="copy-btn" type="button">Copy</button>
+      </div>
+      <div id="install-note" class="install-note">Zero API keys · zero npm install for server modules</div>
+    </div>
+
+    <div class="hero-links">
+      <a href="https://github.com/lavallee/leyline">GitHub Repo →</a>
+      <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">docs/wire-protocol.md →</a>
+      <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt (Agent API Brief) →</a>
+      <a href="https://github.com/lavallee/leyline/blob/main/CHANGELOG.md">CHANGELOG.md →</a>
+    </div>
+
+    <!-- Viewport 1 Interactive Browser Event Stream Inspector Simulator -->
+    <div id="simulator" class="sim-card" aria-label="Interactive Leyline SSE Event Stream Inspector Simulator">
+      <div class="sim-header">
+        <div class="sim-title-group">
+          <span id="sim-dot" class="status-dot"></span>
+          <span class="sim-title">EventStreamInspector · GET /stream/spec-1</span>
+          <span id="sim-cursor" class="cursor-pill">cursor: 8f3a1c2d:0</span>
+          <span id="sim-count" class="cursor-pill">0 frames</span>
+        </div>
+        <div class="scenario-bar" role="group" aria-label="Simulation scenarios">
+          <button class="scenario-btn active" type="button" data-scenario="turn">1. Simulate Turn</button>
+          <button class="scenario-btn" type="button" data-scenario="approval">2. Simulate MCP Approval</button>
+          <button class="scenario-btn" type="button" data-scenario="swap">3. Swap Provider</button>
+        </div>
+      </div>
+
+      <div class="sim-toolbar">
+        <div class="filter-group" role="group" aria-label="Filter frames">
+          <button class="filter-btn active" type="button" data-filter="all">All</button>
+          <button class="filter-btn" type="button" data-filter="snapshot">snapshot</button>
+          <button class="filter-btn" type="button" data-filter="message">message</button>
+          <button class="filter-btn" type="button" data-filter="ask">ask / answer</button>
+          <button class="filter-btn" type="button" data-filter="done">done</button>
+        </div>
+        <div class="filter-group">
+          <input id="frame-search" class="search-input" type="search" placeholder="Filter type, turnId, payload...">
+          <button id="clear-frames" class="filter-btn" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="sim-body">
+        <div id="frame-list" class="frame-list" role="listbox" aria-label="Streamed SSE frames"></div>
+
+        <div class="inspector-pane">
+          <div id="ask-banner" class="ask-banner" role="region" aria-live="polite">
+            <div>
+              <strong>Pending MCP Ask:</strong> <code id="ask-label">delete_section({"section":"appendix"})</code>
+            </div>
+            <div class="ask-actions">
+              <button id="btn-approve" class="btn-approve" type="button">Approve</button>
+              <button id="btn-deny" class="btn-deny" type="button">Deny</button>
+            </div>
+          </div>
+
+          <div class="pane-section">
+            <div class="pane-label">Raw SSE Wire Frame</div>
+            <pre id="wire-detail" class="wire-pre">Select a scenario above or click any frame to inspect its exact SSE wire envelope.</pre>
+          </div>
+
+          <div class="pane-section">
+            <div class="pane-label">Reduced Client State (applyEvent)</div>
+            <div class="state-grid">
+              <div class="state-kv"><span>Last-Event-ID</span><strong id="st-cursor">8f3a1c2d:0</strong></div>
+              <div class="state-kv"><span>Active Provider</span><strong id="st-provider">codex-app-server</strong></div>
+              <div class="state-kv"><span>Turns / Status</span><strong id="st-turns">0 · idle</strong></div>
+              <div class="state-kv"><span>Last Provenance / Usage</span><strong id="st-usage">—</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="primitives">
+    <h2>Three layers, zero framework lock-in</h2>
+    <p class="sec-lead">
+      Leyline owns the conversation plumbing between a person, a coding agent, and a host document. Document schemas, permissions, prompts, and auth stay in your host.
+    </p>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-kicker">01 · Server Primitives</div>
+        <h3>Durable turns, lanes &amp; MCP bridge</h3>
+        <p>Append-only per-conversation event log with crash recovery, parallel lanes, steering, async asks, edit proposals with fates, and a stdio MCP server exposing host operations.</p>
+        <div class="mods">./server/conversations · ./server/mcp · ./server/proposals · ./server/providers/*</div>
+      </div>
+      <div class="card">
+        <div class="card-kicker">02 · SSE Wire Protocol</div>
+        <h3>Resumable cursors &amp; shared reducer</h3>
+        <p>Standard <code>text/event-stream</code> with <code>&lt;epoch&gt;:&lt;seq&gt;</code> cursors, gap detection (<code>reason: "gap"</code>), slow-client backpressure (<code>reason: "lag"</code>), and one <code>applyEvent</code> reducer on server and browser.</p>
+        <div class="mods">./server/stream · ./server/events · ./stream-client</div>
+      </div>
+      <div class="card">
+        <div class="card-kicker">03 · Inspectable Shell</div>
+        <h3>React 19 components + mountShell</h3>
+        <p>Props-driven chat panel, dock, history panel, routine menu, and toggleable <code>EventStreamInspector</code> drawer. Never fetches URLs itself; mounts into non-React hosts via <code>mountShell</code>.</p>
+        <div class="mods">. · ./shell · ./event-stream-inspector · ./history-panel</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <h2>Honest comparison</h2>
+    <p class="sec-lead">
+      Leyline occupies the space between single-agent chat kits and full CRDT sync engines. Pick the tool that matches your actual problem.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Core Focus</th>
+            <th>Resumable Stream &amp; Store</th>
+            <th>Document Proposals &amp; Multi-Provider</th>
+            <th>When to Choose It</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>Leyline</strong></td>
+            <td>Document-sharing agent runtime + React 19 shell</td>
+            <td>Built-in append-only JSONL store + zero-dep SSE with <code>&lt;epoch&gt;:&lt;seq&gt;</code> <code>Last-Event-ID</code> &amp; backpressure</td>
+            <td>Proposals ledger with fates, request-scoped undo, activity feed, Codex/ACP/CLI/HTTP adapters, loopback MCP</td>
+            <td>You are building a local or self-hosted tool where a person and coding agents co-edit a document and want zero server deps.</td>
+          </tr>
+          <tr>
+            <td><strong>Vercel AI SDK</strong></td>
+            <td>Typed LLM streaming &amp; React chat hooks</td>
+            <td>Typed SSE UI stream; stream resume requires external Redis + <code>resumable-stream</code></td>
+            <td>Broad model API provider catalog; no document proposals ledger, edit fates, or second-person activity tracking</td>
+            <td>You are building a web chatbot or SaaS AI feature calling hosted LLM APIs directly with Next.js/React hooks.</td>
+          </tr>
+          <tr>
+            <td><strong>LangGraph</strong></td>
+            <td>Stateful agent workflow graph runtime</td>
+            <td>Per-thread checkpointers (SQLite/Postgres) with <code>interrupt()</code> / <code>Command({ resume })</code></td>
+            <td>No UI shell and no document proposals model; resumed nodes replay from node start (requiring idempotent side effects)</td>
+            <td>You need multi-step, branching backend agent workflows with durable graph checkpoints across servers.</td>
+          </tr>
+          <tr>
+            <td><strong>CopilotKit</strong></td>
+            <td>React copilot kit &amp; AG-UI event protocol</td>
+            <td>~30 named AG-UI events with state snapshots/JSON Patch deltas and run interrupts</td>
+            <td>Shared app/agent state and framework adapters (LangGraph, Mastra, etc.); no document edit-fate ledger or request-scoped undo</td>
+            <td>You want drop-in in-app copilot widgets wired to an existing LangGraph, Mastra, or Pydantic AI backend.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Wire it in 20 lines</h2>
+    <p class="sec-lead">
+      Server modules are plain <code>.mjs</code> files with zero runtime dependencies. Attach <code>followConversation</code> and <code>EventStreamInspector</code> on the client to see every frame live.
+    </p>
+    <div class="grid-2">
+      <div class="code-panel">
+        <div class="code-panel-bar">server.mjs — durable store + resumable SSE</div>
+        <pre><code>import { createConversationStore } from '@lyra-forge/leyline/server/conversations';
+import { streamConversation } from '@lyra-forge/leyline/server/stream';
+
+const store = createConversationStore({
+  dir: '/var/lib/myhost/chats',
+  maxLanes: 4,
+  async run(turn, lane, signal, tools) {
+    const res = await agent.run({
+      key: lane.id,
+      input: tools.payload.prompt,
+      signal,
+      onEvent: tools.activity,
+      onText: tools.text,
+    });
+    return { message: res.message, provenance: res.provenance, usage: res.usage };
+  },
+});
+
+// Inside your HTTP handler (after host auth):
+// streamConversation(store, docKey, req, res);</code></pre>
+      </div>
+      <div class="code-panel">
+        <div class="code-panel-bar">inspector.tsx — live EventStreamInspector drawer</div>
+        <pre><code>import { useEffect, useState } from 'react';
+import { followConversation } from '@lyra-forge/leyline/stream-client';
+import {
+  EventStreamInspector,
+  useEventStreamInspector,
+} from '@lyra-forge/leyline/event-stream-inspector';
+
+export function LiveStreamView({ streamUrl }: { streamUrl: string }) {
+  const inspector = useEventStreamInspector({ maxFrames: 200 });
+  const [status, setStatus] = useState&lt;'connecting' | 'open' | 'waiting' | 'closed'&gt;('connecting');
+  const [cursor, setCursor] = useState&lt;string | null&gt;(null);
+
+  useEffect(() =&gt; {
+    const feed = followConversation(streamUrl, {
+      onFrame: inspector.capture,
+      onStatus: setStatus,
+      onChange: () =&gt; setCursor(feed.cursor),
+    });
+    return () =&gt; feed.close();
+  }, [streamUrl]);
+
+  return &lt;EventStreamInspector store={inspector.store} status={status} cursor={cursor} /&gt;;
+}</code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div>Leyline v0.10.0 · Zero-dependency Node.js 22+ server primitives &amp; React 19 UI · MIT Licensed</div>
+  <div class="links">
+    <a href="https://github.com/lavallee/leyline">GitHub</a>
+    <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a>
+    <a href="https://github.com/lavallee/leyline/blob/main/docs/landscape.md">Landscape</a>
+    <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // Theme toggle (persisted, respects OS preference by default)
+  const root = document.documentElement;
+  const saved = localStorage.getItem('leyline-theme');
+  if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const isLight = root.getAttribute('data-theme') === 'light' ||
+      (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: light)').matches);
+    const next = isLight ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('leyline-theme', next);
+  });
+
+  // Install tab + copy bar
+  const cmdEl = document.getElementById('install-cmd');
+  const noteEl = document.getElementById('install-note');
+  const copyBtn = document.getElementById('copy-install');
+  document.querySelectorAll('.tab-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-pill').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      cmdEl.textContent = btn.dataset.cmd;
+      noteEl.textContent = btn.dataset.note;
+    });
+  });
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(cmdEl.textContent);
+      copyBtn.textContent = 'Copied';
+      copyBtn.classList.add('copied');
+      setTimeout(() => { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied'); }, 1500);
+    } catch {
+      copyBtn.textContent = 'Select & copy';
+    }
+  });
+
+  // EventStreamInspector Simulator
+  const EPOCH = '8f3a1c2d';
+  let seq = 0;
+  let frames = [];
+  let selectedId = null;
+  let activeFilter = 'all';
+  let searchQuery = '';
+  let timers = [];
+  let pendingApproval = null;
+
+  const frameListEl = document.getElementById('frame-list');
+  const wireDetailEl = document.getElementById('wire-detail');
+  const simCursorEl = document.getElementById('sim-cursor');
+  const simCountEl = document.getElementById('sim-count');
+  const simDotEl = document.getElementById('sim-dot');
+  const askBannerEl = document.getElementById('ask-banner');
+  const stCursorEl = document.getElementById('st-cursor');
+  const stProviderEl = document.getElementById('st-provider');
+  const stTurnsEl = document.getElementById('st-turns');
+  const stUsageEl = document.getElementById('st-usage');
+
+  function clearTimers() {
+    timers.forEach(t => clearTimeout(t));
+    timers = [];
+  }
+
+  function nowIso() {
+    return new Date().toISOString();
+  }
+
+  function formatSse(frame) {
+    if (frame.kind === 'ping') return ': ping\n';
+    const lines = [];
+    if (frame.event && frame.event !== 'message') lines.push(`event: ${frame.event}`);
+    if (frame.cursor) lines.push(`id: ${frame.cursor}`);
+    lines.push(`data: ${JSON.stringify(frame.data, null, 2)}`);
+    return lines.join('\n');
+  }
+
+  function pushFrame({ kind, event, summary, data, statePatch }) {
+    const cursor = kind === 'ping' ? null : `${EPOCH}:${seq++}`;
+    const enrichedData = data && kind !== 'ping' && event !== 'snapshot'
+      ? { seq: seq - 1, at: nowIso(), ...data }
+      : data && event === 'snapshot'
+        ? { cursor, ...data }
+        : data;
+    const frame = {
+      uid: `f-${frames.length + 1}`,
+      cursor: cursor || 'heartbeat',
+      kind,
+      event: event || 'message',
+      summary,
+      data: enrichedData,
+    };
+    frames.push(frame);
+    if (cursor) {
+      simCursorEl.textContent = `cursor: ${cursor}`;
+      stCursorEl.textContent = cursor;
+    }
+    simCountEl.textContent = `${frames.length} frame${frames.length === 1 ? '' : 's'}`;
+    if (statePatch) {
+      if (statePatch.provider) stProviderEl.textContent = statePatch.provider;
+      if (statePatch.turns) stTurnsEl.textContent = statePatch.turns;
+      if (statePatch.usage) stUsageEl.textContent = statePatch.usage;
+    }
+    selectedId = frame.uid;
+    renderFrames();
+    renderDetail();
+  }
+
+  function matchesFilter(frame) {
+    if (activeFilter !== 'all') {
+      if (activeFilter === 'ask' && !(frame.kind === 'ask' || frame.kind === 'answer')) return false;
+      if (activeFilter !== 'ask' && frame.kind !== activeFilter) return false;
+    }
+    if (searchQuery) {
+      const hay = `${frame.cursor} ${frame.kind} ${frame.summary} ${JSON.stringify(frame.data || '')}`.toLowerCase();
+      if (!hay.includes(searchQuery)) return false;
+    }
+    return true;
+  }
+
+  function renderFrames() {
+    const visible = frames.filter(matchesFilter);
+    frameListEl.innerHTML = '';
+    for (const f of visible) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = `frame-row${f.uid === selectedId ? ' selected' : ''}`;
+      row.innerHTML =
+        `<span class="frame-cursor">${f.cursor}</span>` +
+        `<span class="frame-kind k-${f.kind}">${f.kind}</span>` +
+        `<span class="frame-summary"></span>`;
+      row.querySelector('.frame-summary').textContent = f.summary;
+      row.addEventListener('click', () => {
+        selectedId = f.uid;
+        renderFrames();
+        renderDetail();
+      });
+      frameListEl.appendChild(row);
+    }
+    frameListEl.scrollTop = frameListEl.scrollHeight;
+  }
+
+  function renderDetail() {
+    const f = frames.find(item => item.uid === selectedId);
+    if (!f) {
+      wireDetailEl.textContent = 'No frame selected.';
+      return;
+    }
+    wireDetailEl.textContent = formatSse(f);
+  }
+
+  function resetStream() {
+    clearTimers();
+    seq = 0;
+    frames = [];
+    selectedId = null;
+    pendingApproval = null;
+    askBannerEl.classList.remove('visible');
+    simDotEl.classList.remove('waiting');
+    stTurnsEl.textContent = '0 · idle';
+    stUsageEl.textContent = '—';
+    renderFrames();
+  }
+
+  function scheduleSteps(steps) {
+    let elapsed = 0;
+    for (const step of steps) {
+      elapsed += step.delay;
+      timers.push(setTimeout(() => step.run(), elapsed));
+    }
+  }
+
+  function runScenario(name) {
+    resetStream();
+    document.querySelectorAll('.scenario-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.scenario === name);
+    });
+
+    if (name === 'turn') {
+      scheduleSteps([
+        {
+          delay: 0,
+          run: () => pushFrame({
+            kind: 'snapshot', event: 'snapshot',
+            summary: 'reason="start" · conversation "spec-1" (0 turns)',
+            data: { reason: 'start', conversation: { key: 'spec-1', turns: [] } },
+            statePatch: { provider: 'codex-app-server', turns: '0 · connected' },
+          }),
+        },
+        {
+          delay: 220,
+          run: () => pushFrame({
+            kind: 'message', event: 'message',
+            summary: 'turn.created · t-101 "Tighten the opening paragraph"',
+            data: { type: 'turn.created', turn: { id: 't-101', status: 'queued', user: 'Tighten the opening paragraph' } },
+            statePatch: { turns: '1 · queued' },
+          }),
+        },
+        {
+          delay: 260,
+          run: () => pushFrame({
+            kind: 'message', event: 'message',
+            summary: 'turn.status · lane-1 running',
+            data: { type: 'turn.status', turnId: 't-101', set: { status: 'running', lane: 'lane-1' } },
+            statePatch: { turns: '1 · running' },
+          }),
+        },
+        {
+          delay: 300,
+          run: () => pushFrame({
+            kind: 'message', event: 'message',
+            summary: 'turn.activity · MCP read_doc("spec-1") -> done',
+            data: { type: 'turn.activity', turnId: 't-101', activities: [{ id: 'act-1', fields: { kind: 'tool', title: 'read_doc', status: 'done' } }] },
+          }),
+        },
+        {
+          delay: 280,
+          run: () => pushFrame({
+            kind: 'message', event: 'message',
+            summary: 'turn.text · append preview delta (+48 chars)',
+            data: { type: 'turn.text', turnId: 't-101', append: { preview: 'Tightened the opening paragraph: 2 concise edits proposed.' } },
+          }),
+        },
+        {
+          delay: 260,
+          run: () => pushFrame({
+            kind: 'message', event: 'message',
+            summary: 'turn.proposals · prop-7 fate="applied"',
+            data: { type: 'turn.proposals', turnId: 't-101', set: { proposals: [{ id: 'prop-7', fate: 'applied', summary: 'Cut filler in lead sentence' }] } },
+          }),
+        },
+        {
+          delay: 260,
+          run: () => pushFrame({
+            kind: 'done', event: 'message',
+            summary: 'turn.finished · succeeded (in=142, out=39)',
+            data: {
+              type: 'turn.finished', turnId: 't-101',
+              set: { status: 'succeeded', message: 'Done: 2 concise edits applied.', provenance: { provider: 'codex-app-server', model: 'codex-1' }, usage: { inputTokens: 142, outputTokens: 39 } },
+              unset: ['preview'],
+            },
+            statePatch: { turns: '1 · succeeded', usage: 'codex-1 · in=142 out=39' },
+          }),
+        },
+        {
+          delay: 350,
+          run: () => pushFrame({ kind: 'ping', summary: ': ping (keepalive heartbeat)', data: null }),
+        },
+      ]);
+    } else if (name === 'approval') {
+      scheduleSteps([
+        {
+          delay: 0,
+          run: () => pushFrame({
+            kind: 'snapshot', event: 'snapshot',
+            summary: 'reason="start" · conversation "spec-1" (MCP policy active)',
+            data: { reason: 'start', conversation: { key: 'spec-1', turns: [] } },
+            statePatch: { provider: 'mcp-bridge', turns: '0 · connected' },
+          }),
+        },
+        {
+          delay: 220,
+          run: () => pushFrame({
+            kind: 'message', event: 'message',
+            summary: 'turn.created · t-202 "Remove the scratch appendix"',
+            data: { type: 'turn.created', turn: { id: 't-202', status: 'running', user: 'Remove the scratch appendix' } },
+            statePatch: { turns: '1 · running' },
+          }),
+        },
+        {
+          delay: 300,
+          run: () => {
+            pushFrame({
+              kind: 'ask', event: 'message',
+              summary: 'turn.ask · pending approval: delete_section("appendix")',
+              data: {
+                type: 'turn.ask', turnId: 't-202',
+                set: {
+                  asks: [{
+                    id: 'ask-9', kind: 'permissions', status: 'pending',
+                    title: 'Call MCP tool "delete_section"',
+                    detail: { tool: 'delete_section', args: { section: 'appendix' } },
+                    options: [{ id: 'accept', label: 'Approve' }, { id: 'decline', label: 'Deny' }],
+                  }],
+                },
+              },
+              statePatch: { turns: '1 · awaiting approval' },
+            });
+            pendingApproval = { turnId: 't-202', askId: 'ask-9' };
+            simDotEl.classList.add('waiting');
+            askBannerEl.classList.add('visible');
+          },
+        },
+      ]);
+    } else if (name === 'swap') {
+      scheduleSteps([
+        {
+          delay: 0,
+          run: () => pushFrame({
+            kind: 'snapshot', event: 'snapshot',
+            summary: 'reason="start" · conversation "eval-doc-1"',
+            data: { reason: 'start', conversation: { key: 'eval-doc-1', turns: [] } },
+            statePatch: { provider: 'mock-fast (fast-v1)', turns: '0 · connected' },
+          }),
+        },
+        {
+          delay: 200,
+          run: () => pushFrame({
+            kind: 'message', event: 'message',
+            summary: 'turn.created · t-301 (provider: mock-fast)',
+            data: { type: 'turn.created', turn: { id: 't-301', status: 'running', user: 'Tighten the executive summary' } },
+            statePatch: { provider: 'mock-fast (fast-v1)', turns: '1 · running' },
+          }),
+        },
+        {
+          delay: 280,
+          run: () => pushFrame({
+            kind: 'done', event: 'message',
+            summary: 'turn.finished · mock-fast (in=38, out=16)',
+            data: {
+              type: 'turn.finished', turnId: 't-301',
+              set: {
+                status: 'succeeded',
+                message: '[fast] Cut filler words and lead with the verdict.',
+                provenance: { provider: 'mock-fast', model: 'fast-v1', memory: 'new' },
+                usage: { inputTokens: 38, outputTokens: 16 },
+              },
+            },
+            statePatch: { provider: 'mock-fast (fast-v1)', turns: '1 · succeeded', usage: 'fast-v1 · in=38 out=16' },
+          }),
+        },
+        {
+          delay: 380,
+          run: () => pushFrame({
+            kind: 'message', event: 'message',
+            summary: 'turn.created · t-302 (swapped -> mock-thorough on same key)',
+            data: { type: 'turn.created', turn: { id: 't-302', status: 'running', user: 'Tighten the executive summary' } },
+            statePatch: { provider: 'mock-thorough (thorough-v2)', turns: '2 · running' },
+          }),
+        },
+        {
+          delay: 300,
+          run: () => pushFrame({
+            kind: 'message', event: 'message',
+            summary: 'turn.activity · mock-thorough reasoning analysis',
+            data: {
+              type: 'turn.activity', turnId: 't-302',
+              activities: [{ id: 'mock-thorough-reason', fields: { kind: 'reasoning', title: 'mock-thorough analysis', status: 'done' }, text: 'Checked structure, active voice, and concrete metrics.' }],
+            },
+          }),
+        },
+        {
+          delay: 320,
+          run: () => pushFrame({
+            kind: 'done', event: 'message',
+            summary: 'turn.finished · mock-thorough (in=38, out=31) · same event log',
+            data: {
+              type: 'turn.finished', turnId: 't-302',
+              set: {
+                status: 'succeeded',
+                message: '[thorough] (1) State conclusion first; (2) quantify impact; (3) tighten transitions.',
+                provenance: { provider: 'mock-thorough', model: 'thorough-v2', memory: 'new' },
+                usage: { inputTokens: 38, outputTokens: 31 },
+              },
+            },
+            statePatch: { provider: 'mock-thorough (thorough-v2)', turns: '2 · succeeded', usage: 'thorough-v2 · in=38 out=31' },
+          }),
+        },
+      ]);
+    }
+  }
+
+  function resolveApproval(decision) {
+    if (!pendingApproval) return;
+    const { turnId, askId } = pendingApproval;
+    pendingApproval = null;
+    askBannerEl.classList.remove('visible');
+    simDotEl.classList.remove('waiting');
+
+    const accepted = decision === 'accept';
+    pushFrame({
+      kind: 'answer', event: 'message',
+      summary: `store.answer(${askId}, "${decision}") -> turn.ask resolved`,
+      data: {
+        type: 'turn.ask', turnId,
+        set: { asks: [{ id: askId, status: accepted ? 'answered' : 'declined', decision }] },
+      },
+      statePatch: { turns: `1 · ${accepted ? 'executing MCP tool' : 'tool denied'}` },
+    });
+
+    scheduleSteps([
+      {
+        delay: 240,
+        run: () => pushFrame({
+          kind: 'message', event: 'message',
+          summary: `turn.activity · delete_section ${accepted ? 'approved & executed' : 'denied by user'}`,
+          data: {
+            type: 'turn.activity', turnId,
+            activities: [{ id: `mcp-${turnId}`, fields: { kind: 'activity', title: `delete_section ${accepted ? 'approved' : 'denied'}`, status: accepted ? 'done' : 'stopped' } }],
+          },
+        }),
+      },
+      {
+        delay: 260,
+        run: () => pushFrame({
+          kind: 'done', event: 'message',
+          summary: `turn.finished · ${accepted ? 'Deleted appendix (remaining: intro)' : 'Denied delete_section("appendix")'}`,
+          data: {
+            type: 'turn.finished', turnId,
+            set: {
+              status: 'succeeded',
+              message: accepted
+                ? 'Executed delete_section: {"deleted":"appendix","remaining":["intro"]}'
+                : 'Denied tool call: delete_section({"section":"appendix"})',
+            },
+          },
+          statePatch: { turns: '1 · succeeded', usage: accepted ? 'MCP tools/call ok' : 'MCP tools/call blocked' },
+        }),
+      },
+    ]);
+  }
+
+  document.getElementById('btn-approve').addEventListener('click', () => resolveApproval('accept'));
+  document.getElementById('btn-deny').addEventListener('click', () => resolveApproval('decline'));
+
+  document.querySelectorAll('.scenario-btn').forEach(btn => {
+    btn.addEventListener('click', () => runScenario(btn.dataset.scenario));
+  });
+  document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      renderFrames();
+    });
+  });
+  document.getElementById('frame-search').addEventListener('input', e => {
+    searchQuery = e.target.value.trim().toLowerCase();
+    renderFrames();
+  });
+  document.getElementById('clear-frames').addEventListener('click', () => {
+    resetStream();
+    wireDetailEl.textContent = 'Stream cleared. Click any scenario button to replay.';
+  });
+
+  // Boot with Scenario 1 so Viewport 1 has live proof immediately
+  runScenario('turn');
+})();
+</script>
+</body>
+</html>
