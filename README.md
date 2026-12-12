@@ -21,6 +21,8 @@ Run the zero-API-key examples directly from a checkout (requires Node 22+, no `n
 git clone https://github.com/lavallee/leyline && cd leyline
 node examples/conversation-sse.mjs
 node examples/mcp-server.mjs
+node examples/mcp-tool-approval.mjs
+node examples/provider-swap-eval.mjs
 ```
 
 Expected output from `examples/conversation-sse.mjs`:
@@ -68,7 +70,7 @@ Sharing a transport does not share document access or execution authority.
 | --- | --- | --- |
 | `./server/providers`, `./server/providers/{codex-app-server,cli-oneshot,http-chat,acp}` | Unified agent contract + Codex app-server, ACP, CLI one-shot, and HTTP chat adapters | [Providers](docs/providers.md) |
 | `./server/conversations`, `./server/events` | Durable turn store (queue, lanes, append-only event log, crash recovery, asks, steering) + shared reducer | [Conversations](docs/conversations.md#conversations) |
-| `./server/stream`, `./stream-client` | Resumable Server-Sent Events (`Last-Event-ID`) + dependency-free browser/Node client | [Streaming](docs/conversations.md#streaming-a-conversation-to-a-browser) |
+| `./server/stream`, `./stream-client` | Resumable Server-Sent Events (`Last-Event-ID`) + dependency-free browser/Node client | [Wire Protocol](docs/wire-protocol.md) |
 | `./server/commands`, `./server/mcp` | Loopback bearer-key command endpoint + stdio MCP server/bridge for host operations | [Commands & MCP](docs/conversations.md#commands) |
 | `./server/routine-set`, `./server/routines`, `./routines` | Shipped + banked routines, slash matching, routine storage | [Modules](docs/modules.md#routines) |
 | `./server/history` | Document version snapshots, checkpoints, restore, pruning | [Modules](docs/modules.md#history) |
@@ -78,7 +80,7 @@ Sharing a transport does not share document access or execution authority.
 | `./server/profiles` | Named agent profiles a document can bind to | [Modules](docs/modules.md#profiles) |
 | `./server/worklog`, `./server/telemetry` | Routine stats, suggestions, per-document trail, optional OTLP telemetry | [Modules](docs/modules.md#work-log-and-trail) |
 | `./server/dispatch`, `leyline-runner-command` | Async job dispatch contract + reference CLI runner (`--help`, `--version`) | [Dispatch](docs/dispatch.md) |
-| `.`, `./dock`, `./activity`, `./app-bar`, `./side-panel`, `./history-panel`, `./routine-menu`, `./work-panel`, `./shell`, `./ui/*`, `./theme.css` | React 19 chat panel, dock, app bar, panels, and non-React `mountShell` | [Shell & UI](docs/shell.md) |
+| `.`, `./dock`, `./activity`, `./app-bar`, `./side-panel`, `./history-panel`, `./routine-menu`, `./work-panel`, `./event-stream-inspector`, `./shell`, `./ui/*`, `./theme.css` | React 19 chat panel, dock, app bar, panels, toggleable SSE `EventStreamInspector`, and non-React `mountShell` | [Shell & UI](docs/shell.md) |
 
 ---
 
@@ -147,6 +149,7 @@ Components accept host data and callbacks as props and never fetch URLs themselv
 
 - **[Providers (`docs/providers.md`)](docs/providers.md)** — `codex-app-server`, `cli-oneshot`, `http-chat`, `acp`, asks, steering, and real-agent checks.
 - **[Conversations, Streaming & MCP (`docs/conversations.md`)](docs/conversations.md)** — turn store, lanes, SSE streaming, `stream-client`, loopback commands, and MCP bridge.
+- **[SSE Wire Protocol (`docs/wire-protocol.md`)](docs/wire-protocol.md)** — SSE event envelope, frame types, `Last-Event-ID` cursor contract, backpressure, and `EventStreamInspector`.
 - **[Collaboration Modules (`docs/modules.md`)](docs/modules.md)** — routines, history, proposals, activity, threads, profiles, worklog, telemetry, and Somm integration.
 - **[Dispatch & Runner (`docs/dispatch.md`)](docs/dispatch.md)** — async dispatch contract and `leyline-runner-command` CLI.
 - **[UI Shell (`docs/shell.md`)](docs/shell.md)** — shared app bar, panels, and `mountShell`.

@@ -36,7 +36,8 @@ git clone https://github.com/lavallee/leyline && cd leyline && npm test
 
 - `@lyra-forge/leyline` — `ChatHeader`, `ChatComposer`, `Conversation`
 - `@lyra-forge/leyline/dock` — `ChatDock`, `DockButtons`, `useChatLayout`
-- `@lyra-forge/leyline/app-bar`, `./side-panel`, `./history-panel`, `./routine-menu`, `./work-panel`, `./activity`, `./shell`, `./theme.css`
+- `@lyra-forge/leyline/app-bar`, `./side-panel`, `./history-panel`, `./routine-menu`, `./work-panel`, `./event-stream-inspector`, `./activity`, `./shell`, `./theme.css`
+- `@lyra-forge/leyline/event-stream-inspector-state` — zero-dep `createInspectorState`, `normalizeWireFrame`, `filterWireFrames` (browser + Node)
 
 ## MCP Client Config Snippet (Hosts Using `./server/mcp`)
 
@@ -64,6 +65,9 @@ git clone https://github.com/lavallee/leyline && cd leyline && npm test
 - [README.md](README.md) — overview, 3-minute quickstart, non-goals
 - [examples/conversation-sse.mjs](examples/conversation-sse.mjs) — runnable `ConversationStore` + SSE + `stream-client` demo
 - [examples/mcp-server.mjs](examples/mcp-server.mjs) — runnable `./server/mcp` tool server demo
+- [examples/mcp-tool-approval.mjs](examples/mcp-tool-approval.mjs) — zero-key MCP tool-call approval/denial flow (`onAsk` + `store.answer`)
+- [examples/provider-swap-eval.mjs](examples/provider-swap-eval.mjs) — zero-key provider swap & provenance comparison on one conversation store
+- [docs/wire-protocol.md](docs/wire-protocol.md) — SSE event envelope, frame types, reconnection/cursor contract, and `EventStreamInspector`
 - [docs/providers.md](docs/providers.md) — Codex, CLI, HTTP, and ACP providers
 - [docs/conversations.md](docs/conversations.md) — turns, lanes, SSE streaming, commands, MCP
 - [docs/modules.md](docs/modules.md) — routines, history, proposals, activity, threads, profiles, worklog, telemetry

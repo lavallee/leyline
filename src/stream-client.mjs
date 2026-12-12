@@ -14,6 +14,8 @@ import { applyEvent } from '../server/events.mjs';
  * @param {(conversation: object, event: object|null) => void} [options.onChange] after every change to the copy;
  *   `event` is the event that made it, or null when the whole copy was replaced
  * @param {(event: object) => void} [options.onEvent] each event, after it has been applied
+ * @param {(frame: { event: string, id: string|null, data: object, raw: string, receivedAt: string }) => void} [options.onFrame]
+ *   each parsed SSE wire frame (both `snapshot` and `message`), before it is applied
  * @param {(reason: string) => void} [options.onGap] the copy was replaced because events were missed: 'gap' (the
  *   position was no longer held), 'lag' (this client was too slow) or 'mismatch' (an event did not fit the copy)
  * @param {(status: 'connecting'|'open'|'waiting'|'closed', detail?: object) => void} [options.onStatus]
@@ -26,7 +28,7 @@ import { applyEvent } from '../server/events.mjs';
  * @param {Function} [options.fetch] default globalThis.fetch
  * @returns {{state: object|null, cursor: string|null, close: () => void, reconnect: () => void}}
  */
-export function followConversation(url, { onChange, onEvent, onGap, onStatus, headers = {}, credentials = 'same-origin', minDelay = 500, maxDelay = 15000, silence = 45000,
+export function followConversation(url, { onChange, onEvent, onFrame, onGap, onStatus, headers = {}, credentials = 'same-origin', minDelay = 500, maxDelay = 15000, silence = 45000,
   fetch: fetcher = globalThis.fetch } = {}) {
   let state = null, cursor = null, closed = false, controller = null, failures = 0, wake = null, watchdog = null;
   const call = (fn, ...args) => { try { fn?.(...args); } catch { /* a listener must not break the stream */ } };
@@ -34,6 +36,7 @@ export function followConversation(url, { onChange, onEvent, onGap, onStatus, he
   function take(type, id, data) {
     let value; try { value = JSON.parse(data); } catch { return; }
     if (!value || typeof value !== 'object') return;
+    if (onFrame) call(onFrame, { event: type, id, data: value, raw: data, receivedAt: new Date().toISOString() });
     if (type === 'snapshot') {
       if (!value.conversation || !Array.isArray(value.conversation.turns)) return;
       const replaced = state !== null && value.reason !== 'start';

@@ -1,9 +1,12 @@
 import { type ComponentProps, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppBar, AppBarButton, AppBarMore } from './app-bar'
+import { EventStreamInspector, useEventStreamInspector, type EventStreamInspectorProps, type WireFrame } from './event-stream-inspector'
 import { HistoryPanel } from './history-panel'
 import { RoutineMenu } from './routine-menu'
 import { WorkPanel } from './work-panel'
+
+export { EventStreamInspector, useEventStreamInspector, type EventStreamInspectorProps, type WireFrame }
 
 // The shell for a host that is not React (docs/shell.md): the strip, the routine menu and the
 // History panel, described as plain data and callbacks. Copycat's editor is one: it is plain
@@ -52,12 +55,14 @@ export type ShellProps = {
 	history?: Omit<ComponentProps<typeof HistoryPanel>, 'placement'> | null
 	/** Shown while set: the Work panel (docs/dispatch.md), fixed under the strip. */
 	work?: Omit<ComponentProps<typeof WorkPanel>, 'placement'> | null
+	/** Optional toggleable Event Stream Inspector drawer (docs/wire-protocol.md). */
+	inspector?: Omit<EventStreamInspectorProps, 'placement'> | null
 	/** Where popovers render (inside the host's shadow root). */
 	container?: HTMLElement | null
 }
 
 export function Shell(props: ShellProps) {
-	const { actions, icons, onAction, routines, history, work, container } = props
+	const { actions, icons, onAction, routines, history, work, inspector, container } = props
 	const buttons = (list: ShellAction[]) =>
 		list.map((a) =>
 			a.kind === 'routines' ? (
@@ -107,6 +112,11 @@ export function Shell(props: ShellProps) {
 			{work && !history && (
 				<div className="pointer-events-auto">
 					<WorkPanel {...work} placement="page" />
+				</div>
+			)}
+			{inspector && (
+				<div className="pointer-events-auto">
+					<EventStreamInspector {...inspector} placement="page" />
 				</div>
 			)}
 		</>
