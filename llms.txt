@@ -1,0 +1,74 @@
+# @lyra-forge/leyline
+
+> Zero-dependency Node.js (22+) server modules and React 19 UI components for tools where people and coding agents share a document: agent providers (Codex, ACP, CLI, HTTP), durable conversation stores, SSE streaming, loopback commands & MCP, routines, history, proposals, activity feeds, threads, profiles, work logs, and dispatch.
+
+## Install
+
+Currently distributed via GitHub releases / tarball (not yet on public npm):
+
+```sh
+npm install https://github.com/lavallee/leyline/releases/latest/download/lyra-forge-leyline-0.10.0.tgz
+# Or from a local checkout:
+git clone https://github.com/lavallee/leyline && cd leyline && npm test
+```
+
+## Key Server Entrypoints (ESM, Zero Dependencies, Node >= 22)
+
+- `@lyra-forge/leyline/server/providers` — `CodexAppServerProvider`, `CliOneshotProvider`, `HttpChatProvider`, `AcpProvider`, `ProviderError`, `createBatcher`, `chosenOption`
+- `@lyra-forge/leyline/server/providers/acp` — standalone ACP adapter (`AcpProvider`, `diffToEdit`)
+- `@lyra-forge/leyline/server/conversations` — `createConversationStore`, `readConversation`, `ConversationError`, `TURN_STATUSES`
+- `@lyra-forge/leyline/server/events` — `applyEvent` (shared server + browser event reducer; zero `node:` imports)
+- `@lyra-forge/leyline/server/stream` — `streamConversation(store, key, req, res)` (SSE with `Last-Event-ID` resume)
+- `@lyra-forge/leyline/stream-client` — `followConversation(url, { onChange, onGap })` (browser/Node 22 `fetch` SSE client)
+- `@lyra-forge/leyline/server/commands` — `createCommandEndpoint`, `writeSession`, `call`, `readStdin` (loopback bearer-authenticated host CLI bridge)
+- `@lyra-forge/leyline/server/mcp` — `serveMcp`, `serveMcpBridge`, `createMcpServer`, `describeTools` (stdio MCP server for host operations)
+- `@lyra-forge/leyline/server/routine-set` — shipped + banked routines (`RoutineError`)
+- `@lyra-forge/leyline/server/history` — document snapshots, restore, checkpoints
+- `@lyra-forge/leyline/server/proposals` — edit ledger, accept/reject/undo (`ProposalError`)
+- `@lyra-forge/leyline/server/activity` — per-reader human activity feed
+- `@lyra-forge/leyline/server/threads` — anchored comment threads (`ThreadError`)
+- `@lyra-forge/leyline/server/profiles` — named agent bindings (`ProfileError`)
+- `@lyra-forge/leyline/server/worklog` — routine stats, suggestions, per-document trail
+- `@lyra-forge/leyline/server/dispatch` — async job dispatch + `leyline-runner-command` CLI (`--help`, `--version`, `submit|status|cancel` JSON on stdin/stdout)
+- `@lyra-forge/leyline/server/telemetry` — optional OTLP reporter (off by default)
+
+## Key UI Entrypoints (React 19 TSX Source — Compile With Your Bundler)
+
+- `@lyra-forge/leyline` — `ChatHeader`, `ChatComposer`, `Conversation`
+- `@lyra-forge/leyline/dock` — `ChatDock`, `DockButtons`, `useChatLayout`
+- `@lyra-forge/leyline/app-bar`, `./side-panel`, `./history-panel`, `./routine-menu`, `./work-panel`, `./activity`, `./shell`, `./theme.css`
+
+## MCP Client Config Snippet (Hosts Using `./server/mcp`)
+
+```json
+{
+  "mcpServers": {
+    "my-doc-host": {
+      "command": "node",
+      "args": ["examples/mcp-server.mjs", "--stdio"]
+    }
+  }
+}
+```
+
+## Common Pitfalls
+
+1. **ESM only, Node 22+:** All server modules are `.mjs` and require Node >= 22.
+2. **One process per state folder:** Conversation/thread stores do not take OS file locks; run one host process per state directory.
+3. **Keep secrets & prompts in `payload`:** `store.send(key, { user, payload })` passes `payload` to `run()` without writing it to disk or streaming it to browsers.
+4. **UI is raw TSX:** Import UI entrypoints through a bundler (Vite/esbuild) with React 19; server-only consumers do not need React installed.
+5. **Typed errors:** Catch `ProviderError`, `ConversationError`, `ProposalError`, `RoutineError`, `ThreadError`, `ProfileError`, `RpcError` and inspect `.code`.
+
+## Docs & Runnable Examples
+
+- [README.md](README.md) — overview, 3-minute quickstart, non-goals
+- [examples/conversation-sse.mjs](examples/conversation-sse.mjs) — runnable `ConversationStore` + SSE + `stream-client` demo
+- [examples/mcp-server.mjs](examples/mcp-server.mjs) — runnable `./server/mcp` tool server demo
+- [docs/providers.md](docs/providers.md) — Codex, CLI, HTTP, and ACP providers
+- [docs/conversations.md](docs/conversations.md) — turns, lanes, SSE streaming, commands, MCP
+- [docs/modules.md](docs/modules.md) — routines, history, proposals, activity, threads, profiles, worklog, telemetry
+- [docs/dispatch.md](docs/dispatch.md) — dispatch runner contract
+- [docs/shell.md](docs/shell.md) — React UI shell & `mountShell`
+- [docs/guarantees.md](docs/guarantees.md) — durability, ordering, memory bounds, timeouts
+- [docs/patterns.md](docs/patterns.md) — architecture boundaries & what stays in the host
+- [docs/adopting.md](docs/adopting.md) — host adoption guide

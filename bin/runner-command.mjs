@@ -15,9 +15,36 @@ import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync, renameSyn
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PACKAGE_VERSION } from '../server/package-info.mjs';
 
 const STATE = process.env.DISPATCH_RUNNER_STATE || path.join(os.homedir(), '.local/state/dispatch-runner');
 const operation = process.argv[2];
+
+const USAGE = `Usage: leyline-runner-command <submit|status|cancel>
+       leyline-runner-command [--help | -h | --version | -v]
+
+Reference dispatch runner (see docs/dispatch.md).
+Reads one JSON object from stdin and writes one JSON response to stdout.
+
+Operations:
+  submit    Queue and start a v1 job ({ v: 1, key, brief, ... }) on stdin
+  status    Return current status for { id } on stdin
+  cancel    Cancel a queued or running job for { id } on stdin
+
+Environment:
+  DISPATCH_RUNNER_COMMAND  JSON array of command + args, e.g. ["codex","exec","--full-auto","-"]
+  DISPATCH_RUNNER_STATE    Job state directory (default: ~/.local/state/dispatch-runner)
+`;
+
+if (operation === '--help' || operation === '-h' || operation === 'help') {
+  process.stdout.write(USAGE);
+  process.exit(0);
+}
+if (operation === '--version' || operation === '-v') {
+  process.stdout.write(`${PACKAGE_VERSION}\n`);
+  process.exit(0);
+}
+
 const fail = message => { process.stderr.write(`${message}\n`); process.exit(1); };
 const answer = value => { process.stdout.write(`${JSON.stringify(value)}\n`); };
 const folder = id => path.join(STATE, 'jobs', id);

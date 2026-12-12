@@ -2,6 +2,17 @@
   "name": "@lyra-forge/leyline",
   "version": "0.10.0",
   "description": "The working parts of tools where people and coding agents share a document: a chat panel, agent providers, conversations, routines, history, proposals, activity, threads and profiles.",
+  "keywords": [
+    "agents",
+    "coding-agents",
+    "mcp",
+    "acp",
+    "codex",
+    "sse",
+    "conversations",
+    "react",
+    "nodejs"
+  ],
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -9,9 +20,10 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "test:examples": "node scripts/examples-check.mjs",
     "bench": "node bench/run.mjs",
     "soak": "node test/soak/soak.mjs",
-    "check": "for f in server/*.mjs server/providers/*.mjs src/*.mjs test/*.mjs test/fixtures/*.mjs test/soak/*.mjs bench/*.mjs bench/fixtures/*.mjs bin/*.mjs; do node --check \"$f\" || exit 1; done"
+    "check": "for f in server/*.mjs server/providers/*.mjs src/*.mjs test/*.mjs test/fixtures/*.mjs test/soak/*.mjs bench/*.mjs bench/fixtures/*.mjs bin/*.mjs examples/*.mjs scripts/examples-check.mjs; do node --check \"$f\" || exit 1; done"
   },
   "exports": {
     ".": "./src/index.tsx",
@@ -55,6 +67,8 @@
     "server",
     "bin",
     "docs",
+    "examples",
+    "llms.txt",
     "LICENSE",
     "README.md",
     "CHANGELOG.md"
@@ -62,6 +76,14 @@
   "peerDependencies": {
     "react": ">=19",
     "react-dom": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@shadcn/react": "0.3.1",
