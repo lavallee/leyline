@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5KKW832H"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<title>Leyline vs. Vercel AI SDK vs. LangGraph vs. CopilotKit vs. Raw SSE</title>
+<meta name="description" content="Answer-first comparison of Leyline, Vercel AI SDK, LangGraph, CopilotKit, and raw SSE: where Leyline wins, where Leyline loses, and when to combine them.">
+<link rel="canonical" href="https://lavallee.github.io/leyline/vs-vercel-ai-sdk.html">
+<link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt" title="Leyline llms.txt">
+<meta property="og:title" content="Leyline vs. Vercel AI SDK vs. LangGraph vs. CopilotKit vs. Raw SSE">
+<meta property="og:description" content="Honest, answer-first guide to choosing between Leyline, Vercel AI SDK, LangGraph, CopilotKit, and raw SSE for agent conversation runtimes and streaming UIs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://lavallee.github.io/leyline/vs-vercel-ai-sdk.html">
+<meta property="og:site_name" content="Leyline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Leyline vs. Vercel AI SDK vs. LangGraph vs. CopilotKit vs. Raw SSE">
+<meta name="twitter:description" content="Where Leyline wins (zero-vendor-lock-in Node/React shared-document store, <epoch>:<seq> SSE with EventStreamInspector, MCP tool-call approvals, local-first provider swapping) and where other tools beat it.">
+<link rel="icon" href="lyra-forge-favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="admiralty-oss.css">
+<script>
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('leyline-theme'); } catch (e) {}
+  var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+})();
+</script>
+<style>
+.cmp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font: 500 12.5px/1.4 var(--data);
+  color: var(--mist);
+  margin: 0 0 24px;
+}
+.cmp-meta span {
+  border-right: 1px solid var(--rule-d);
+  padding-right: 14px;
+}
+.cmp-meta span:last-child { border-right: 0; padding-right: 0; }
+.cmp-meta a { color: var(--white); }
+
+.cmp-tldr {
+  background: var(--night);
+  border: 1px solid var(--rule-d);
+  border-left: 3px solid var(--magenta-d);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 18px 20px;
+  color: var(--white);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.cmp-tldr strong { color: var(--white); }
+.cmp-tldr code {
+  font-size: 0.88em;
+  background: var(--watch);
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: var(--white);
+}
+
+.cmp-verdict-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.cmp-verdict-box {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+}
+.cmp-verdict-win { border-top: 3px solid var(--stbd); }
+.cmp-verdict-lose { border-top: 3px solid var(--port); }
+.cmp-verdict-box h3 {
+  font: 400 24px/1.2 var(--display);
+  margin: 0 0 12px;
+}
+.cmp-verdict-box ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.cmp-verdict-box li {
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+.cmp-verdict-box li:last-child { margin-bottom: 0; }
+.cmp-verdict-box strong { color: var(--ink); }
+
+.adm-section p code,
+.adm-section li code,
+.adm-table code {
+  font-size: 0.88em;
+  background: var(--surface-tint);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--ink);
+}
+
+.cmp-pill-win {
+  display: inline-block;
+  font: 600 11.5px/1.3 var(--data);
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--surface-tint);
+  color: var(--ink);
+  border-bottom: 2px dotted var(--stbd);
+}
+.cmp-pill-lose {
+  display: inline-block;
+  font: 600 11.5px/1.3 var(--data);
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--surface-tint);
+  color: var(--ink);
+  border-bottom: 2px solid var(--port);
+}
+
+.cmp-pre {
+  background: var(--night);
+  color: var(--white);
+  border: 1px solid var(--rule-d);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  overflow-x: auto;
+  font: 400 13px/1.55 var(--data);
+  margin: 14px 0 0;
+}
+
+@media (max-width: 720px) {
+  .cmp-verdict-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body id="top">
+
+<header class="adm-hero-band">
+  <div class="adm-wrap">
+    <nav class="adm-nav" aria-label="Primary">
+      <a class="adm-brand" href="index.html">
+        <img src="lyra-forge-favicon.svg" alt="" width="24" height="24">
+        <span class="adm-brand-name">leyline</span>
+        <span class="adm-ver">v0.10.0</span>
+      </a>
+      <div class="adm-nav-links">
+        <a href="index.html">Overview</a>
+        <a href="index.html#simulator">Inspector</a>
+        <a href="vs-vercel-ai-sdk.html" aria-current="page">vs Vercel AI SDK</a>
+        <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a>
+        <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
+        <a href="https://github.com/lavallee/leyline">GitHub</a>
+        <button type="button" class="adm-theme-btn" id="theme-toggle" aria-label="Toggle color theme">Dark</button>
+      </div>
+    </nav>
+
+    <div class="adm-hero">
+      <p class="adm-eyebrow">Answer-First Comparison · Leyline v0.10.0 · MIT</p>
+      <h1>Leyline vs. Vercel AI SDK vs. LangGraph vs. CopilotKit vs. Raw SSE</h1>
+      <p class="adm-lede">Chat streaming hooks, backend graph runtimes, hosted copilot widgets, and shared-document conversation stores solve different engineering problems. Pick the one that fits your architecture.</p>
+
+      <div class="cmp-meta">
+        <span>Updated for Leyline v0.10.0</span>
+        <span>Node 22+ zero server deps</span>
+        <span>&lt;epoch&gt;:&lt;seq&gt; resumable SSE</span>
+        <span><a href="index.html#simulator">Try the EventStreamInspector →</a></span>
+      </div>
+
+      <div class="cmp-tldr" role="region" aria-label="Short answer">
+        <strong>Short answer:</strong> Pick <strong>Vercel AI SDK</strong> for rapid Next.js/React LLM streaming UIs across 30+ hosted model providers. Pick <strong>LangGraph</strong> for Python multi-agent DAG orchestration with durable server checkpoints. Pick <strong>CopilotKit</strong> for hosted enterprise copilot widgets wired to an existing agent backend. Pick <strong>Raw SSE</strong> for simple one-way event notifications with no turn store or approval loop. Pick <strong>Leyline</strong> when you want a zero-vendor-lock-in Node/React shared-document conversation store, an explicit <code>&lt;epoch&gt;:&lt;seq&gt;</code> SSE wire protocol with <code>EventStreamInspector</code>, MCP tool-call approvals, and local-first provider swapping.
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="adm-main">
+  <div class="adm-wrap">
+
+    <section class="adm-section" id="tradeoffs" aria-labelledby="tradeoffs-title">
+      <h2 id="tradeoffs-title">Where Leyline loses — and where Leyline wins</h2>
+      <p class="adm-section-lead">Leyline is built for local-first and self-hosted tools where people and coding agents co-edit a document. It is not a hosted model gateway or a Python workflow engine.</p>
+
+      <div class="cmp-verdict-grid">
+        <div class="cmp-verdict-box cmp-verdict-lose">
+          <h3>Where Leyline loses</h3>
+          <ul>
+            <li><strong>Next.js / React rapid LLM streaming UI with 30+ providers → Vercel AI SDK:</strong> If you are building a SaaS chatbot or AI feature calling hosted LLM APIs directly with <code>useChat</code>, structured outputs, and instant adapters for OpenAI, Anthropic, Gemini, Bedrock, and 30+ providers, Vercel AI SDK gets you to production far faster.</li>
+            <li><strong>Python multi-agent DAG orchestration → LangGraph:</strong> Leyline is Node.js 22+ ESM for interactive document conversations, not a Python state-graph engine. If your workload is multi-step, branching backend agent DAGs with SQLite/Postgres checkpoints and time-travel replay, choose LangGraph.</li>
+            <li><strong>Hosted enterprise copilot widgets → CopilotKit:</strong> If you want turnkey in-app copilot sidebars, enterprise auth/cloud options, and prebuilt AG-UI adapters for LangGraph, Mastra, or CrewAI, CopilotKit ships more out-of-the-box widget surface.</li>
+            <li><strong>Minimal one-way server notifications → Raw SSE:</strong> If you only need to push plain status strings from a server to a browser with no durable turn log, reconnect gap detection, or human-in-the-loop asks, 20 lines of raw <code>text/event-stream</code> is lighter than any library.</li>
+          </ul>
+        </div>
+
+        <div class="cmp-verdict-box cmp-verdict-win">
+          <h3>Where Leyline wins</h3>
+          <ul>
+            <li><strong>Zero-vendor-lock-in Node/React shared-document conversation store:</strong> Plain Node 22+ <code>.mjs</code> server primitives with zero runtime dependencies — append-only JSONL turn store, parallel lanes, document proposals ledger with accept/reject/undo fates, and a props-driven React 19 shell that never hardcodes URLs or document schemas.</li>
+            <li><strong>Explicit <code>&lt;epoch&gt;:&lt;seq&gt;</code> SSE wire protocol with <code>EventStreamInspector</code>:</strong> Built-in <code>Last-Event-ID</code> resume, deterministic gap detection (<code>reason: "gap"</code>), slow-client backpressure (<code>reason: "lag"</code>), one shared <code>applyEvent</code> reducer on server and browser, and a live wire-frame inspector drawer.</li>
+            <li><strong>MCP tool-call approvals:</strong> Loopback stdio MCP server (<code>./server/mcp</code>) paired with async human-in-the-loop asks (<code>onAsk</code> + <code>store.answer</code>) so coding agents request host document edits through explicit, auditable approval gates.</li>
+            <li><strong>Local-first provider swapping:</strong> Swap <code>CodexAppServerProvider</code>, <code>AcpProvider</code>, <code>CliOneshotProvider</code>, and <code>HttpChatProvider</code> behind one conversation store while preserving per-turn provenance and usage telemetry.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="adm-section" id="matrix" aria-labelledby="matrix-title">
+      <h2 id="matrix-title">Side-by-side comparison matrix</h2>
+      <p class="adm-section-lead">Direct architectural comparison across the five runtime and streaming options teams evaluate for agentic applications.</p>
+
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th scope="col">Dimension</th>
+              <th scope="col">Leyline <code>v0.10.0</code></th>
+              <th scope="col">Vercel AI SDK</th>
+              <th scope="col">LangGraph</th>
+              <th scope="col">CopilotKit</th>
+              <th scope="col">Raw SSE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Primary job</td>
+              <td>Shared-document agent conversation store, resumable SSE &amp; React 19 shell</td>
+              <td>Typed LLM streaming &amp; React/Next.js chat hooks</td>
+              <td>Stateful Python/JS multi-agent DAG orchestration</td>
+              <td>In-app React copilot widgets &amp; AG-UI protocol</td>
+              <td>Low-level HTTP server-to-client text streaming</td>
+            </tr>
+            <tr>
+              <td>Server runtime &amp; dependencies</td>
+              <td><span class="cmp-pill-win">Node 22+ ESM, zero server deps</span></td>
+              <td>Node/Edge TS packages + provider SDKs</td>
+              <td>Python (primary) or JS/TS + checkpointer DB</td>
+              <td>Node/Cloud runtime + React SDK</td>
+              <td>Zero (stdlib <code>http</code>)</td>
+            </tr>
+            <tr>
+              <td>Resumable stream &amp; wire contract</td>
+              <td><span class="cmp-pill-win">Built-in</span> <code>&lt;epoch&gt;:&lt;seq&gt;</code> <code>Last-Event-ID</code>, gap/lag snapshots &amp; shared <code>applyEvent</code></td>
+              <td>UI stream protocol; resume requires external Redis + <code>resumable-stream</code></td>
+              <td>Per-thread DB checkpointers with <code>interrupt()</code> / resume</td>
+              <td>AG-UI event stream with snapshots &amp; JSON Patch deltas</td>
+              <td><span class="cmp-pill-lose">DIY</span> (you design cursors, replay, heartbeats &amp; backpressure)</td>
+            </tr>
+            <tr>
+              <td>Live wire-frame inspector</td>
+              <td><span class="cmp-pill-win">Built-in</span> <code>EventStreamInspector</code> drawer + pure state module</td>
+              <td>Browser DevTools / custom logging</td>
+              <td>LangGraph Studio / LangSmith</td>
+              <td>CopilotKit Dev Console</td>
+              <td>Browser Network tab only</td>
+            </tr>
+            <tr>
+              <td>MCP &amp; human tool approvals</td>
+              <td><span class="cmp-pill-win">Built-in</span> stdio MCP bridge + async <code>onAsk</code> / <code>store.answer</code></td>
+              <td>Tool-call UI hooks &amp; MCP client adapters</td>
+              <td>Graph <code>interrupt()</code> human-in-the-loop nodes</td>
+              <td>Human-in-the-loop frontend actions &amp; interrupts</td>
+              <td><span class="cmp-pill-lose">None</span> (must build out-of-band POST + correlation)</td>
+            </tr>
+            <tr>
+              <td>Provider model</td>
+              <td>Local-first coding-agent adapters (Codex, ACP, CLI, HTTP) swappable per store</td>
+              <td><span class="cmp-pill-win">30+ hosted LLM APIs</span> via unified provider registry</td>
+              <td>LangChain / custom Python &amp; JS model nodes</td>
+              <td>Adapters for LangGraph, Mastra, CrewAI, Pydantic AI</td>
+              <td>Transport only</td>
+            </tr>
+            <tr>
+              <td>Shared-document primitives</td>
+              <td><span class="cmp-pill-win">Built-in</span> proposals ledger with fates, request-scoped undo, threads, history</td>
+              <td>None (chat messages only)</td>
+              <td>Custom graph state dicts</td>
+              <td>Shared app state sync (no edit-fate ledger)</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td>Vendor lock-in</td>
+              <td><span class="cmp-pill-win">Zero</span> (local JSONL files, plain SSE, MIT)</td>
+              <td>Low-medium (tightly tuned for Next.js / Vercel ecosystem)</td>
+              <td>Medium (LangGraph state model; optional LangSmith)</td>
+              <td>Medium (Copilot Cloud / AG-UI conventions)</td>
+              <td>Zero</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="adm-section" id="deep-dive" aria-labelledby="deep-dive-title">
+      <h2 id="deep-dive-title">Four concrete differences that matter in production</h2>
+      <ul class="adm-rows">
+        <li class="adm-row">
+          <div>
+            <h3>01 · Explicit <code>&lt;epoch&gt;:&lt;seq&gt;</code> SSE with zero external infra</h3>
+            <span class="cmp-pill-win">Leyline win</span>
+          </div>
+          <div>
+            <p>Browser tabs sleep, laptops close, and Wi-Fi drops mid-turn. Instead of requiring Redis to resume an in-flight stream, Leyline assigns every frame a monotonic <code>&lt;epoch&gt;:&lt;seq&gt;</code> cursor from its append-only conversation log. On reconnect, <code>streamConversation</code> replays missed frames from <code>Last-Event-ID</code> — or sends a fresh <code>snapshot</code> with <code>reason: "gap"</code> or <code>reason: "lag"</code> when a client falls behind:</p>
+            <pre class="cmp-pre">event: snapshot
+id: 8f3a1c2d:0
+data: {"cursor":"8f3a1c2d:0","reason":"start","conversation":{"key":"spec-1","turns":[]}}</pre>
+          </div>
+        </li>
+        <li class="adm-row">
+          <div>
+            <h3>02 · First-class <code>EventStreamInspector</code> on the same reducer</h3>
+            <span class="cmp-pill-win">Leyline win</span>
+          </div>
+          <div>
+            <p>Both server and browser run the exact same zero-<code>node:</code> <code>applyEvent</code> reducer (<code>@lyra-forge/leyline/server/events</code>). Attach <code>useEventStreamInspector</code> to <code>followConversation</code> and every raw SSE envelope, cursor transition, and reduced client state is inspectable live in your UI — no separate telemetry service required.</p>
+          </div>
+        </li>
+        <li class="adm-row">
+          <div>
+            <h3>03 · Loopback MCP bridge + auditable tool-call approvals</h3>
+            <span class="cmp-pill-win">Leyline win</span>
+          </div>
+          <div>
+            <p>When a coding agent calls a destructive or host-mutating MCP tool via <code>@lyra-forge/leyline/server/mcp</code>, the turn pauses cleanly on an <code>ask</code> frame, surfaces the pending request to the person in the UI, and resumes deterministically when <code>store.answer()</code> records the approval or denial — tested end-to-end with zero API keys in <code>examples/mcp-tool-approval.mjs</code>.</p>
+          </div>
+        </li>
+        <li class="adm-row">
+          <div>
+            <h3>04 · Local-first provider swapping without rewriting the host</h3>
+            <span class="cmp-pill-win">Leyline win</span>
+          </div>
+          <div>
+            <p>Because Leyline separates the durable conversation store from the agent adapter, you can switch between <code>CodexAppServerProvider</code>, <code>AcpProvider</code>, <code>CliOneshotProvider</code>, and <code>HttpChatProvider</code> on the same conversation store while recording per-turn provenance and usage (verified in <code>examples/provider-swap-eval.mjs</code>).</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="adm-section" id="checklist" aria-labelledby="checklist-title">
+      <h2 id="checklist-title">30-second decision rule</h2>
+      <ul class="adm-rows">
+        <li class="adm-row">
+          <h3>Choose Vercel AI SDK if…</h3>
+          <p>You are shipping a Next.js/React web app that needs rapid LLM streaming UI across 30+ hosted model providers.</p>
+        </li>
+        <li class="adm-row">
+          <h3>Choose LangGraph if…</h3>
+          <p>You are orchestrating Python multi-agent DAG workflows with branching backend nodes and database-backed graph checkpoints.</p>
+        </li>
+        <li class="adm-row">
+          <h3>Choose CopilotKit if…</h3>
+          <p>You want hosted or drop-in enterprise copilot widgets connected to an existing LangGraph, Mastra, or Pydantic AI backend.</p>
+        </li>
+        <li class="adm-row">
+          <h3>Choose Raw SSE if…</h3>
+          <p>You only need lightweight one-way server notifications with no durable conversation store, gap recovery, or human approval loop.</p>
+        </li>
+        <li class="adm-row">
+          <h3>Choose Leyline if…</h3>
+          <p>You are building a local-first or self-hosted Node/React tool where people and coding agents share a document and you want zero server dependencies, <code>&lt;epoch&gt;:&lt;seq&gt;</code> resumable SSE with <code>EventStreamInspector</code>, MCP tool-call approvals, and swappable agent providers.</p>
+        </li>
+      </ul>
+
+      <div class="adm-source">
+        <strong>Inspect the wire protocol live:</strong> Run the <a href="index.html#simulator">Interactive EventStreamInspector Simulator</a> on the overview page, read the <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol spec</a>, or browse <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a> for every zero-dep server module and runnable example.
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="adm-footer">
+  <div class="adm-wrap">
+    <div class="adm-footer-top">
+      <a class="adm-footer-brand" href="https://lyra-forge.com">
+        <img src="lyra-forge-favicon.svg" alt="" width="22" height="22">
+        <span>Lyra Forge OSS</span>
+      </a>
+      <div class="adm-nav-links">
+        <a href="https://lyra-forge.com">lyra-forge.com</a>
+        <a href="https://lavallee.github.io/">lavallee.github.io</a>
+        <a href="https://github.com/lavallee/leyline">GitHub</a>
+        <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
+      </div>
+    </div>
+    <ul class="adm-siblings" aria-label="Lyra Forge OSS tools">
+      <li><a href="https://lavallee.github.io/somm/">somm</a></li>
+      <li><a href="https://lavallee.github.io/milton/">milton</a></li>
+      <li><a href="https://lavallee.github.io/vizier/">vizier</a></li>
+      <li><a href="https://lavallee.github.io/artoo/">artoo</a></li>
+      <li><a href="https://lavallee.github.io/daymark/">daymark</a></li>
+      <li><a href="https://lavallee.github.io/spindle/">spindle</a></li>
+      <li><a href="https://lavallee.github.io/toucan/">toucan</a></li>
+      <li><a href="https://lavallee.github.io/flip/">flip</a></li>
+      <li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li>
+      <li><a href="https://lavallee.github.io/leyline/" aria-current="page">leyline</a></li>
+    </ul>
+    <div class="adm-footer-meta">
+      <span>Leyline v0.10.0 · Zero-dependency Node.js 22+ server primitives &amp; React 19 UI · MIT Licensed</span>
+      <span>
+        <a href="index.html">Overview</a> ·
+        <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a> ·
+        <a href="https://github.com/lavallee/leyline/blob/main/docs/landscape.md">Landscape</a> ·
+        <a href="https://github.com/lavallee/leyline/blob/main/CHANGELOG.md">CHANGELOG</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var themeBtn = document.getElementById('theme-toggle');
+  function syncThemeLabel() {
+    if (!themeBtn) return;
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    themeBtn.textContent = isDark ? 'Light' : 'Dark';
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('leyline-theme', next); } catch (e) {}
+      syncThemeLabel();
+    });
+    syncThemeLabel();
+  }
+})();
+</script>
+</body>
+</html>
