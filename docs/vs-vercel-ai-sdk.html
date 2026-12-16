@@ -123,6 +123,10 @@
   border-bottom: 2px solid var(--port);
 }
 
+.adm-row > * {
+  min-width: 0;
+}
+
 .cmp-pre {
   background: var(--night);
   color: var(--white);
@@ -130,6 +134,8 @@
   border-radius: var(--radius);
   padding: 14px 16px;
   overflow-x: auto;
+  max-width: 100%;
+  box-sizing: border-box;
   font: 400 13px/1.55 var(--data);
   margin: 14px 0 0;
 }
@@ -300,7 +306,7 @@
       <ul class="adm-rows">
         <li class="adm-row">
           <div>
-            <h3>01 · Explicit <code>&lt;epoch&gt;:&lt;seq&gt;</code> SSE with zero external infra</h3>
+            <h3>Explicit <code>&lt;epoch&gt;:&lt;seq&gt;</code> SSE with zero external infra</h3>
             <span class="cmp-pill-win">Leyline win</span>
           </div>
           <div>
@@ -312,7 +318,7 @@ data: {"cursor":"8f3a1c2d:0","reason":"start","conversation":{"key":"spec-1","tu
         </li>
         <li class="adm-row">
           <div>
-            <h3>02 · First-class <code>EventStreamInspector</code> on the same reducer</h3>
+            <h3>First-class <code>EventStreamInspector</code> on the same reducer</h3>
             <span class="cmp-pill-win">Leyline win</span>
           </div>
           <div>
@@ -321,7 +327,7 @@ data: {"cursor":"8f3a1c2d:0","reason":"start","conversation":{"key":"spec-1","tu
         </li>
         <li class="adm-row">
           <div>
-            <h3>03 · Loopback MCP bridge + auditable tool-call approvals</h3>
+            <h3>Loopback MCP bridge + auditable tool-call approvals</h3>
             <span class="cmp-pill-win">Leyline win</span>
           </div>
           <div>
@@ -330,7 +336,7 @@ data: {"cursor":"8f3a1c2d:0","reason":"start","conversation":{"key":"spec-1","tu
         </li>
         <li class="adm-row">
           <div>
-            <h3>04 · Local-first provider swapping without rewriting the host</h3>
+            <h3>Local-first provider swapping without rewriting the host</h3>
             <span class="cmp-pill-win">Leyline win</span>
           </div>
           <div>
