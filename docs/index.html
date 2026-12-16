@@ -20,6 +20,20 @@
   <style>
     /* Page-specific styles for Viewport 1 EventStreamInspector Simulator (Night Watch inset)
        and 2-column wiring examples — built exclusively on Admiralty tokens */
+    :root {
+      --sim-row-selected: #1a3358;
+      --sim-snapshot-bg: rgba(240, 106, 168, 0.14);
+      --sim-snapshot-fg: #ff9ec9;
+      --sim-snapshot-border: rgba(240, 106, 168, 0.35);
+      --sim-message-bg: rgba(169, 189, 212, 0.14);
+      --sim-ask-bg: rgba(224, 72, 62, 0.16);
+      --sim-ask-fg: #ff8c84;
+      --sim-ask-border: rgba(224, 72, 62, 0.45);
+      --sim-answer-bg: rgba(47, 174, 116, 0.16);
+      --sim-answer-fg: #6ee0aa;
+      --sim-answer-border: rgba(47, 174, 116, 0.45);
+      --sim-deny-fg: #ff9c95;
+    }
     .install-tabs {
       display: flex;
       align-items: center;
@@ -141,9 +155,9 @@
     .frame-row:hover { border-color: var(--sounding); }
     .frame-row.selected {
       border-color: var(--magenta-d);
-      background: #1a3358;
+      background: var(--sim-row-selected);
     }
-    .frame-cursor { color: var(--sounding); font-size: 11px; }
+    .frame-cursor { color: var(--mist); font-size: 11px; }
     .frame-kind {
       display: inline-block;
       padding: 1px 6px;
@@ -153,12 +167,12 @@
       text-align: center;
       border: 1px solid var(--rule-d);
     }
-    .k-snapshot { background: rgba(240, 106, 168, 0.14); color: var(--magenta-d); border-color: rgba(240, 106, 168, 0.35); }
-    .k-message { background: rgba(169, 189, 212, 0.14); color: var(--white); border-color: var(--rule-d); }
-    .k-ask { background: rgba(224, 72, 62, 0.16); color: #ff8c84; border-color: rgba(224, 72, 62, 0.45); }
-    .k-answer { background: rgba(47, 174, 116, 0.16); color: #6ee0aa; border-color: rgba(47, 174, 116, 0.45); }
-    .k-done { background: rgba(47, 174, 116, 0.16); color: #6ee0aa; border-color: rgba(47, 174, 116, 0.45); }
-    .k-ping { background: transparent; color: var(--sounding); border-color: var(--rule-d); }
+    .k-snapshot { background: var(--sim-snapshot-bg); color: var(--sim-snapshot-fg); border-color: var(--sim-snapshot-border); }
+    .k-message { background: var(--sim-message-bg); color: var(--white); border-color: var(--rule-d); }
+    .k-ask { background: var(--sim-ask-bg); color: var(--sim-ask-fg); border-color: var(--sim-ask-border); }
+    .k-answer { background: var(--sim-answer-bg); color: var(--sim-answer-fg); border-color: var(--sim-answer-border); }
+    .k-done { background: var(--sim-answer-bg); color: var(--sim-answer-fg); border-color: var(--sim-answer-border); }
+    .k-ping { background: transparent; color: var(--mist); border-color: var(--rule-d); }
     .frame-summary {
       white-space: nowrap;
       overflow: hidden;
@@ -176,8 +190,8 @@
     .ask-banner {
       display: none;
       padding: 10px 12px;
-      background: rgba(224, 72, 62, 0.15);
-      border-bottom: 1px solid rgba(224, 72, 62, 0.45);
+      background: var(--sim-ask-bg);
+      border-bottom: 1px solid var(--sim-ask-border);
       font-size: 13px;
       color: var(--white);
     }
@@ -199,8 +213,8 @@
       cursor: pointer;
     }
     .btn-deny {
-      background: rgba(224, 72, 62, 0.16);
-      color: #ff9c95;
+      background: var(--sim-ask-bg);
+      color: var(--sim-deny-fg);
       border: 1px solid var(--port);
       border-radius: var(--radius);
       padding: 4px 10px;
@@ -216,7 +230,7 @@
       font: 500 10.5px/1.3 var(--data);
       text-transform: uppercase;
       letter-spacing: 0.07em;
-      color: var(--sounding);
+      color: var(--mist);
       margin-bottom: 6px;
     }
     .wire-pre {
@@ -243,7 +257,7 @@
       border-radius: var(--radius);
       padding: 6px 8px;
     }
-    .state-kv span { display: block; color: var(--sounding); font-size: 10px; margin-bottom: 2px; }
+    .state-kv span { display: block; color: var(--sounding); font-size: 12px; margin-bottom: 2px; }
     .state-kv strong { color: var(--white); font-weight: 600; }
 
     /* Wiring code examples grid */
@@ -278,12 +292,12 @@
     gtag('js', new Date());
   </script>
 </head>
-<body>
+<body id="top">
 
 <div class="adm-hero-band">
   <div class="adm-wrap">
     <header class="adm-nav">
-      <a class="adm-brand" href="#">
+      <a class="adm-brand" href="#top">
         <img src="lyra-forge-favicon.svg" alt="" width="24" height="24">
         <span class="adm-brand-name">leyline</span>
         <span class="adm-ver">v0.10.0</span>

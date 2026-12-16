@@ -1,0 +1,21 @@
+[artifact]
+slug = "leyline"
+title = "Leyline"
+description = "Multi-provider agent conversation runtime: zero-dependency Node.js 22+ server primitives (resumable SSE wire protocol, MCP tools, durable turn store) and inspectable React 19 UI shell."
+kind = "reference-guide"
+status = "live"
+created = "2026-12-12"
+updated = "2026-12-16"
+
+[build]
+site = "docs"
+
+[verify]
+allow_remote = ["https://www.googletagmanager.com/"]
+
+[deploy]
+target = "github-pages"
+
+[deploy.github-pages]
+docs_dir = "docs"
+mode = "docs"
