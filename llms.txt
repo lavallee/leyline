@@ -67,6 +67,8 @@ git clone https://github.com/lavallee/leyline && cd leyline && npm test
 - [examples/mcp-server.mjs](examples/mcp-server.mjs) — runnable `./server/mcp` tool server demo
 - [examples/mcp-tool-approval.mjs](examples/mcp-tool-approval.mjs) — zero-key MCP tool-call approval/denial flow (`onAsk` + `store.answer`)
 - [examples/provider-swap-eval.mjs](examples/provider-swap-eval.mjs) — zero-key provider swap & provenance comparison on one conversation store
+- [docs/index.html](docs/index.html) — interactive overview site & live SSE inspector simulator
+- [docs/vs-vercel-ai-sdk.html](docs/vs-vercel-ai-sdk.html) — comparison vs Vercel AI SDK, LangGraph, CopilotKit, and raw SSE
 - [docs/wire-protocol.md](docs/wire-protocol.md) — SSE event envelope, frame types, reconnection/cursor contract, and `EventStreamInspector`
 - [docs/providers.md](docs/providers.md) — Codex, CLI, HTTP, and ACP providers
 - [docs/conversations.md](docs/conversations.md) — turns, lanes, SSE streaming, commands, MCP
@@ -76,3 +78,4 @@ git clone https://github.com/lavallee/leyline && cd leyline && npm test
 - [docs/guarantees.md](docs/guarantees.md) — durability, ordering, memory bounds, timeouts
 - [docs/patterns.md](docs/patterns.md) — architecture boundaries & what stays in the host
 - [docs/adopting.md](docs/adopting.md) — host adoption guide
+- [docs/landscape.md](docs/landscape.md) — comparison with adjacent agent & UI frameworks

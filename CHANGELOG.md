@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- `./work-panel` & `./server/dispatch`: support attached images in dispatch item evidence.
+- `./event-stream-inspector` & `./event-stream-inspector-state`: toggleable SSE wire-frame
+  inspector drawer (wired into `./shell` and `./stream-client`), plus `docs/wire-protocol.md`.
+- Runnable zero-API-key examples (`examples/conversation-sse.mjs`, `examples/mcp-server.mjs`,
+  `examples/mcp-tool-approval.mjs`, `examples/provider-swap-eval.mjs`) and `npm run test:examples`.
+- DevEx & distribution: distilled `README.md`, modular docs (`docs/providers.md`,
+  `docs/conversations.md`, `docs/modules.md`, `docs/guarantees.md`), `llms.txt`, GitHub
+  CI/release workflows, and `--help` / `--version` on `leyline-runner-command`.
+- Interactive brochure site (`docs/index.html`) with live SSE inspector simulator on the
+  Admiralty OSS design system (`docs/admiralty-oss.css`, `docs/lyra-forge-favicon.svg`, GTM
+  analytics), plus comparison page (`docs/vs-vercel-ai-sdk.html`) against Vercel AI SDK,
+  LangGraph, CopilotKit, and raw SSE.
+
 ## 0.10.0 (2026-11-30)
 
 Inboxes, receipts and checks, so feedback can be filed for whoever picks it up and closed
