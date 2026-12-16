@@ -105,8 +105,8 @@ test('server modules import only Node built-ins and each other', async () => {
   }
 });
 
-test('the package is 0.10.0, MIT, for Node 22 or later', async () => {
-  assert.equal(pkg.version, '0.10.0'); assert.equal(pkg.license, 'MIT'); assert.equal(pkg.engines.node, '>=22'); assert.equal(pkg.type, 'module');
+test('the package is 0.11.0, MIT, for Node 22 or later', async () => {
+  assert.equal(pkg.version, '0.11.0'); assert.equal(pkg.license, 'MIT'); assert.equal(pkg.engines.node, '>=22'); assert.equal(pkg.type, 'module');
   assert.match(await readFile(path.join(root, 'LICENSE'), 'utf8'), /MIT License/);
 });
 

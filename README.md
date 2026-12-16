@@ -176,7 +176,7 @@ npm pack --pack-destination /path/to/consumer/vendor
 Then in your host repository:
 
 ```sh
-npm install ./vendor/lyra-forge-leyline-0.10.0.tgz
+npm install ./vendor/lyra-forge-leyline-0.11.0.tgz
 ```
 
 ---

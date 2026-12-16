@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 — 2026-12-16
+
+- **Runner fast-exit race fix, zombie-safe `alive()`, & `doctor` CLI:** Persisted `runnerPid` in `run.json` with a final `exit.json` re-read to eliminate fast-exit abnormal-stop races; made `alive(pid)` Linux-zombie-aware (`/proc/<pid>/stat` state `Z`/`X`); added strictly read-only `leyline-runner-command doctor [--json]`.
+- **Artoo brochure adapter & browser verification:** Added minimal `artifact.toml` (`deploy.target = "github-pages"`, `[verify] allow_remote`) and fixed 390px phone overflow, contrast, and raw-color warnings (`artoo verify --browser .`: `✓ static verification clean; browser clean`).
+- **Check & export guards:** Expanded `npm run check` to cover all `scripts/*.mjs`, added `src/event-stream-inspector.mjs` browser-safety and `llms.txt` reference/version sync guards in `test/exports.test.mjs`.
 
 - `./work-panel` & `./server/dispatch`: support attached images in dispatch item evidence.
 - `./event-stream-inspector` & `./event-stream-inspector-state`: toggleable SSE wire-frame

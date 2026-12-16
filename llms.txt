@@ -7,7 +7,7 @@
 Currently distributed via GitHub releases / tarball (not yet on public npm):
 
 ```sh
-npm install https://github.com/lavallee/leyline/releases/latest/download/lyra-forge-leyline-0.10.0.tgz
+npm install https://github.com/lavallee/leyline/releases/latest/download/lyra-forge-leyline-0.11.0.tgz
 # Or from a local checkout:
 git clone https://github.com/lavallee/leyline && cd leyline && npm test
 ```
@@ -29,7 +29,7 @@ git clone https://github.com/lavallee/leyline && cd leyline && npm test
 - `@lyra-forge/leyline/server/threads` — anchored comment threads (`ThreadError`)
 - `@lyra-forge/leyline/server/profiles` — named agent bindings (`ProfileError`)
 - `@lyra-forge/leyline/server/worklog` — routine stats, suggestions, per-document trail
-- `@lyra-forge/leyline/server/dispatch` — async job dispatch + `leyline-runner-command` CLI (`--help`, `--version`, `submit|status|cancel` JSON on stdin/stdout)
+- `@lyra-forge/leyline/server/dispatch` — async job dispatch + `leyline-runner-command` CLI (`--help`, `--version`, `doctor [--json]`, `submit|status|cancel` JSON on stdin/stdout)
 - `@lyra-forge/leyline/server/telemetry` — optional OTLP reporter (off by default)
 
 ## Key UI Entrypoints (React 19 TSX Source — Compile With Your Bundler)
