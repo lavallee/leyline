@@ -70,8 +70,8 @@ test('0.7.0 adds the event reducer, the stream helper, the browser client and th
   assert.equal(typeof (await import(`${pkg.name}/stream-client`)).followConversation, 'function');
   const store = await import(`${pkg.name}/server/conversations`);
   for (const name of ['createConversationStore', 'readConversation', 'fileNameFor', 'logNameFor', 'ConversationError', 'TURN_STATUSES']) assert.ok(store[name], name);
-  // The browser client and the reducer it shares with the server use nothing a browser lacks.
-  for (const file of ['src/stream-client.mjs', 'server/events.mjs']) assert.ok(!/from\s+['"]node:/.test(await readFile(path.join(root, file), 'utf8')), `${file} imports no Node module`);
+  // The browser client, shared reducer, and inspector state module use nothing a browser lacks.
+  for (const file of ['src/stream-client.mjs', 'server/events.mjs', 'src/event-stream-inspector.mjs']) assert.ok(!/from\s+['"]node:/.test(await readFile(path.join(root, file), 'utf8')), `${file} imports no Node module`);
 });
 
 test('a rename is one step: only package.json, the README, the changelog and docs name the package', async () => {
@@ -108,4 +108,20 @@ test('server modules import only Node built-ins and each other', async () => {
 test('the package is 0.10.0, MIT, for Node 22 or later', async () => {
   assert.equal(pkg.version, '0.10.0'); assert.equal(pkg.license, 'MIT'); assert.equal(pkg.engines.node, '>=22'); assert.equal(pkg.type, 'module');
   assert.match(await readFile(path.join(root, 'LICENSE'), 'utf8'), /MIT License/);
+});
+
+test('llms.txt doc references exist on disk and version stays synced with package.json', async () => {
+  const llms = await readFile(path.join(root, 'llms.txt'), 'utf8');
+  const refs = [...new Set([...llms.matchAll(/\bdocs\/[A-Za-z0-9._-]+\.(?:md|html)\b/g)].map(m => m[0]))];
+  assert.ok(refs.length >= 10, `expected llms.txt to reference docs, found ${refs.length}`);
+  assert.ok(refs.some(r => r.endsWith('.md')), 'llms.txt references docs/*.md');
+  assert.ok(refs.some(r => r.endsWith('.html')), 'llms.txt references docs/*.html');
+  for (const rel of refs) await access(path.join(root, rel));
+  assert.ok(llms.includes(pkg.name), `llms.txt names ${pkg.name}`);
+  const tarballVersions = [...llms.matchAll(/-(\d+\.\d+\.\d+)\.tgz\b/g)].map(m => m[1]);
+  if (tarballVersions.length > 0) {
+    for (const v of tarballVersions) assert.equal(v, pkg.version, `llms.txt tarball version ${v} matches package.json ${pkg.version}`);
+  } else {
+    assert.ok(llms.includes(pkg.version), `llms.txt mentions version ${pkg.version}`);
+  }
 });

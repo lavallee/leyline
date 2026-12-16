@@ -80,7 +80,7 @@ Sharing a transport does not share document access or execution authority.
 | `./server/threads` | Comment threads and handing a thread to an agent | [Modules](docs/modules.md#threads) |
 | `./server/profiles` | Named agent profiles a document can bind to | [Modules](docs/modules.md#profiles) |
 | `./server/worklog`, `./server/telemetry` | Routine stats, suggestions, per-document trail, optional OTLP telemetry | [Modules](docs/modules.md#work-log-and-trail) |
-| `./server/dispatch`, `leyline-runner-command` | Async job dispatch contract + reference CLI runner (`--help`, `--version`) | [Dispatch](docs/dispatch.md) |
+| `./server/dispatch`, `leyline-runner-command` | Async job dispatch contract + reference CLI runner (`--help`, `--version`, `doctor`) | [Dispatch](docs/dispatch.md) |
 | `.`, `./dock`, `./activity`, `./app-bar`, `./side-panel`, `./history-panel`, `./routine-menu`, `./work-panel`, `./event-stream-inspector`, `./shell`, `./ui/*`, `./theme.css` | React 19 chat panel, dock, app bar, panels, toggleable SSE `EventStreamInspector`, and non-React `mountShell` | [Shell & UI](docs/shell.md) |
 
 ---
