@@ -5,13 +5,12 @@ import { once } from 'node:events';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as rpcModule from '../server/codex-rpc.mjs';
-import { fixture, tempDir, until } from './helpers.mjs';
+import { alive, fixture, tempDir, until } from './helpers.mjs';
 
 const { CodexRpc } = rpcModule;
 const child = (...args) => [process.execPath, fixture('scripted-child.mjs'), ...args];
 // A small seeded generator, so a failing run can be repeated.
 const random = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
-const alive = pid => { try { process.kill(pid, 0); return true; } catch { return false; } };
 
 async function replay(t, text, sizes, options = {}) {
   const dir = await tempDir(t), file = path.join(dir, 'stream');

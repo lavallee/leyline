@@ -4,7 +4,7 @@ import { writeFile, chmod, readFile, readdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { CliOneshotProvider, runProcess, parseJsonAnswer, ENV_KEYS } from '../server/providers/cli-oneshot.mjs';
-import { fixture, tempDir } from './helpers.mjs';
+import { alive, fixture, tempDir } from './helpers.mjs';
 import { SHORT_NAME } from '../server/package-info.mjs';
 
 const echo = [process.execPath, fixture('echo-agent.mjs')];
@@ -135,7 +135,6 @@ test('runProcess caps runaway output', async () => {
   assert.notEqual(result.code, 0);
 });
 
-const alive = pid => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const waitFor = async (check, ms = 20000) => { const end = Date.now() + ms; while (!check()) { if (Date.now() > end) throw new Error('Timed out waiting for a condition.'); await new Promise(r => setTimeout(r, 10)); } };
 
 test('a multi-byte character split between two writes is read whole', async () => {
