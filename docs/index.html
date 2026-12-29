@@ -10,12 +10,10 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lavallee.github.io/leyline/">
   <meta property="og:site_name" content="Leyline">
-  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Leyline — Multi-provider agent conversation runtime">
   <meta name="twitter:description" content="Resumable SSE wire protocol, MCP tools, durable conversation store, and inspectable React 19 shell. Zero-dependency Node 22+ server modules.">
   <link rel="canonical" href="https://lavallee.github.io/leyline/">
   <link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt" title="Leyline llms.txt">
-  <link rel="icon" href="lyra-forge-favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="admiralty-oss.css">
   <style>
     /* Page-specific styles for Viewport 1 EventStreamInspector Simulator (Night Watch inset)
@@ -228,8 +226,6 @@
     .pane-section:last-child { border-bottom: 0; }
     .pane-label {
       font: 500 10.5px/1.3 var(--data);
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
       color: var(--mist);
       margin-bottom: 6px;
     }
@@ -269,8 +265,6 @@
     .adm-row-kicker {
       display: block;
       font: 500 11.5px/1.3 var(--data);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
       color: var(--accent);
       margin-bottom: 4px;
     }
@@ -291,32 +285,39 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
   </script>
+<!-- lf:head -->
+<link rel="icon" type="image/svg+xml" href="lf/favicon.svg">
+<meta property="og:image" content="https://lavallee.github.io/leyline/lf/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lavallee.github.io/leyline/lf/card.png">
+<link rel="stylesheet" href="lf/lyra-shell.css">
+<script src="lf/lyra-shell.js"></script>
+<!-- /lf:head -->
 </head>
 <body id="top">
+<!-- lf:header -->
+<header class="lf-bar">
+  <div class="lf-wrap">
+   <nav class="lf-nav" aria-label="Primary">
+    <div class="lf-id"><a class="lf-brand" href="index.html"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">leyline</span></a> <span class="lf-ver">v0.11.0</span></div>
+    <div class="lf-links">
+      <a href="index.html#wire">Quickstart</a>
+      <a href="index.html#simulator">Demo</a>
+      <a href="vs-vercel-ai-sdk.html">Compare</a>
+      <a href="https://github.com/lavallee/leyline">GitHub</a>
+    </div>
+    <button type="button" class="lf-theme" aria-label="Switch between light and dark">Dark</button>
+   </nav>
+  </div>
+</header>
+<!-- /lf:header -->
 
 <div class="adm-hero-band">
   <div class="adm-wrap">
-    <header class="adm-nav">
-      <a class="adm-brand" href="#top">
-        <img src="lyra-forge-favicon.svg" alt="" width="24" height="24">
-        <span class="adm-brand-name">leyline</span>
-        <span class="adm-ver">v0.11.0</span>
-      </a>
-      <nav class="adm-nav-links" aria-label="Primary">
-        <a href="#simulator">Inspector</a>
-        <a href="#primitives">Primitives</a>
-        <a href="#compare">Compare</a>
-        <a href="vs-vercel-ai-sdk.html">vs Vercel AI SDK</a>
-        <a href="#wire">Wire</a>
-        <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a>
-        <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
-        <a href="https://github.com/lavallee/leyline">GitHub</a>
-        <button id="theme-toggle" class="adm-theme-btn" type="button" aria-label="Toggle color theme">Dark</button>
-      </nav>
-    </header>
 
     <div class="adm-hero">
-      <p class="adm-eyebrow">Node 22+ ESM · Zero server dependencies · React 19 optional peer · MIT</p>
       <h1>Multi-provider agent conversation runtime.</h1>
       <p class="adm-lede">
         Durable conversation store, pluggable coding-agent providers (Codex, ACP, CLI, HTTP), resumable <code>Last-Event-ID</code> SSE streaming, loopback MCP bridges, and an inspectable React 19 shell — without imposing a document format.
@@ -333,9 +334,8 @@
           <code id="install-cmd">git clone https://github.com/lavallee/leyline && cd leyline && npm run test:examples</code>
           <button id="copy-install" class="adm-copy-btn" type="button">Copy</button>
         </div>
-        <a class="adm-btn-primary" href="https://github.com/lavallee/leyline">GitHub Repo →</a>
-        <a class="adm-btn-ghost" href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a>
-        <a class="adm-btn-ghost" href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
+        <a class="adm-btn-primary" href="#wire">Wire it into your app</a>
+        <a class="adm-btn-ghost" href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Read the wire protocol</a>
       </div>
       <div id="install-note" class="install-note">Zero API keys · zero npm install for server modules</div>
 
@@ -574,64 +574,9 @@ export function LiveStreamView({ streamUrl }: { streamUrl: string }) {
   </section>
 </main>
 
-<footer class="adm-footer">
-  <div class="adm-wrap">
-    <div class="adm-footer-top">
-      <a class="adm-footer-brand" href="https://lyra-forge.com">
-        <img src="lyra-forge-favicon.svg" alt="" width="22" height="22">
-        <span>Lyra Forge OSS</span>
-      </a>
-      <div class="adm-nav-links">
-        <a href="https://lyra-forge.com">lyra-forge.com</a>
-        <a href="https://lavallee.github.io/">lavallee.github.io</a>
-        <a href="https://github.com/lavallee/leyline">GitHub</a>
-        <a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a>
-      </div>
-    </div>
-    <ul class="adm-siblings" aria-label="Lyra Forge OSS tools">
-      <li><a href="https://lavallee.github.io/somm/">somm</a></li>
-      <li><a href="https://lavallee.github.io/milton/">milton</a></li>
-      <li><a href="https://lavallee.github.io/vizier/">vizier</a></li>
-      <li><a href="https://lavallee.github.io/artoo/">artoo</a></li>
-      <li><a href="https://lavallee.github.io/daymark/">daymark</a></li>
-      <li><a href="https://lavallee.github.io/spindle/">spindle</a></li>
-      <li><a href="https://lavallee.github.io/toucan/">toucan</a></li>
-      <li><a href="https://lavallee.github.io/flip/">flip</a></li>
-      <li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li>
-      <li><a href="https://lavallee.github.io/leyline/" aria-current="page">leyline</a></li>
-    </ul>
-    <div class="adm-footer-meta">
-      <span>Leyline v0.11.0 · Zero-dependency Node.js 22+ server primitives &amp; React 19 UI · MIT Licensed</span>
-      <span>
-        <a href="https://github.com/lavallee/leyline/blob/main/docs/wire-protocol.md">Wire Protocol</a> ·
-        <a href="https://github.com/lavallee/leyline/blob/main/docs/landscape.md">Landscape</a> ·
-        <a href="https://github.com/lavallee/leyline/blob/main/CHANGELOG.md">CHANGELOG</a>
-      </span>
-    </div>
-  </div>
-</footer>
 
 <script>
 (() => {
-  // Theme toggle (A2 Admiralty light default, flips to A3 Night Watch dark)
-  const root = document.documentElement;
-  const themeBtn = document.getElementById('theme-toggle');
-  const saved = localStorage.getItem('leyline-theme');
-  if (saved === 'dark' || saved === 'light') {
-    root.setAttribute('data-theme', saved);
-  }
-  function syncThemeLabel() {
-    const isDark = root.getAttribute('data-theme') === 'dark';
-    themeBtn.textContent = isDark ? 'Light' : 'Dark';
-  }
-  syncThemeLabel();
-  themeBtn.addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    localStorage.setItem('leyline-theme', next);
-    syncThemeLabel();
-  });
-
   // Install tab + copy bar
   const cmdEl = document.getElementById('install-cmd');
   const noteEl = document.getElementById('install-note');
@@ -1070,5 +1015,23 @@ export function LiveStreamView({ streamUrl }: { streamUrl: string }) {
   runScenario('turn');
 })();
 </script>
+<!-- lf:footer -->
+<footer class="lf-foot">
+ <div class="lf-wrap">
+  <div class="lf-foot-top">
+   <a class="lf-brand lf-id" href="https://lyra-forge.com/open-source/"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">Lyra Forge open source</span></a>
+   <div class="lf-project"><a href="https://github.com/lavallee/leyline">Source</a><a href="https://github.com/lavallee/leyline/blob/main/CHANGELOG.md">Changelog</a><a href="https://raw.githubusercontent.com/lavallee/leyline/main/llms.txt">llms.txt</a><a href="https://github.com/lavallee/leyline/blob/main/LICENSE">MIT license</a></div>
+  </div>
+  <nav class="lf-family" aria-label="Lyra Forge open-source tools">
+   <div><h2>Collaborate</h2><ul><li><a href="https://lavallee.github.io/toucan/">toucan</a></li><li><a href="https://lavallee.github.io/leyline/" aria-current="page">leyline</a></li><li><a href="https://lavallee.github.io/artoo/">artoo</a></li><li><a href="https://lavallee.github.io/vizier/">vizier</a></li><li><a href="https://lavallee.github.io/des/">des</a></li></ul></div>
+   <div><h2>Research &amp; data</h2><ul><li><a href="https://lavallee.github.io/flip/">flip</a></li><li><a href="https://lavallee.github.io/flip-genealogy/">flip-genealogy</a></li><li><a href="https://kickstand.fyi/">kickstand</a></li></ul></div>
+   <div><h2>Work &amp; knowledge</h2><ul><li><a href="https://lavallee.github.io/daymark/">daymark</a></li><li><a href="https://lavallee.github.io/eno/">eno</a></li></ul></div>
+   <div><h2>Agent skills</h2><ul><li><a href="https://lavallee.github.io/spindle/">spindle</a></li><li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li></ul></div>
+   <div><h2>Infrastructure</h2><ul><li><a href="https://lavallee.github.io/somm/">somm</a></li><li><a href="https://lavallee.github.io/gipper/">gipper</a></li><li><a href="https://lavallee.github.io/milton/">milton</a></li><li><a href="https://lavallee.github.io/chip/">chip</a></li></ul></div>
+  </nav>
+  <div class="lf-foot-meta"><span>leyline is made by <a href="https://lavallee.github.io/">Marc Lavallee</a> at <a href="https://lyra-forge.com/">Lyra Forge</a>.</span><a href="https://github.com/lyra-forge/marketplace">Plugins for Claude Code and Codex</a></div>
+ </div>
+</footer>
+<!-- /lf:footer -->
 </body>
 </html>
